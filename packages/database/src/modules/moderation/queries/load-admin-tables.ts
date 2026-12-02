@@ -33,7 +33,10 @@ export const ADMIN_TABLE_LOADERS = {
   profileRows: (serverId: string, scope?: SQL) =>
     db
       .select({
-        ...getTableColumns(profiles),
+        id: profiles.id,
+        discordId: profiles.discordId,
+        username: profiles.username,
+        createdAt: profiles.createdAt,
         nickname: serverMembers.nickname,
         memberJoinedAt: serverMembers.joinedAt,
         leftAt: serverMembers.deletedAt,
