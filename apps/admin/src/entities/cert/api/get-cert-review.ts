@@ -1,8 +1,9 @@
 import "server-only";
-import { compact, mapValues } from "es-toolkit";
+import { listAdminCertProofs } from "@roll-and-call/database/moderation";
+import { compact, keyBy, mapValues } from "es-toolkit";
 
 import { waitedDays } from "@/shared/lib";
-import { loadAdminData, type PhotoKey } from "@/shared/server";
+import { getCurrentServer, loadAdminData, type PhotoKey } from "@/shared/server";
 
 import { certBlockers } from "../model/cert-blockers";
 import type { CertQueueFilter } from "../model/cert-queue-filter";
@@ -29,12 +30,28 @@ export async function getCertReview({ id, filter }: { id: string; filter: CertQu
       (candidate) => candidate.status === "pending" || candidate.id === id,
     ),
   });
-  const latestRejection = application.previousRejections.at(-1) ?? null;
+  const latestRejectionRow = application.previousRejections.at(-1) ?? null;
+  const proofRows = await listAdminCertProofs({
+    serverId: (await getCurrentServer()).id,
+    applicationIds: compact([id, latestRejectionRow?.id]),
+  });
+  const proofOf = keyBy(proofRows, (row) => row.id);
+  const proof = proofOf[id];
+  const photoUrlsRaw = proof?.photoUrls ?? {};
+  const purchase = {
+    ...application.purchase,
+    captureUrl: proof?.purchaseCaptureUrl ?? null,
+    receiptUrl: proof?.receiptUrl ?? null,
+  };
+  const latestRejection = latestRejectionRow && {
+    ...latestRejectionRow,
+    photoUrls: proofOf[latestRejectionRow.id]?.photoUrls ?? {},
+  };
   const signed = await signCertPhotoUrls(
     compact([
-      ...Object.values(application.photoUrls),
-      application.purchase.captureUrl,
-      application.purchase.receiptUrl,
+      ...Object.values(photoUrlsRaw),
+      purchase.captureUrl,
+      purchase.receiptUrl,
       ...Object.values(latestRejection?.photoUrls ?? {}),
     ]),
   );
@@ -47,7 +64,7 @@ export async function getCertReview({ id, filter }: { id: string; filter: CertQu
     application.status === "approved" || application.status === "rejected"
       ? { status: application.status, at: application.processedAt! }
       : null;
-  const photoUrls = signedShots(application.photoUrls);
+  const photoUrls = signedShots(photoUrlsRaw);
   const groupBooks = application.groupId
     ? db.certApplications
         .filter((candidate) => candidate.groupId === application.groupId)
@@ -58,8 +75,8 @@ export async function getCertReview({ id, filter }: { id: string; filter: CertQu
           current: candidate.id === id,
         }))
     : [];
-  const captureUrl = sign(application.purchase.captureUrl);
-  const receiptUrl = sign(application.purchase.receiptUrl);
+  const captureUrl = sign(purchase.captureUrl);
+  const receiptUrl = sign(purchase.receiptUrl);
   const hasProof = compact([...Object.values(photoUrls), captureUrl, receiptUrl]).length > 0;
 
   return {
@@ -77,7 +94,7 @@ export async function getCertReview({ id, filter }: { id: string; filter: CertQu
     memo: application.memo,
     photoUrls,
     replacedShots: application.replacedShots,
-    purchase: { ...application.purchase, captureUrl, receiptUrl },
+    purchase: { ...purchase, captureUrl, receiptUrl },
     sellerRegistered: db.sellers.some((seller) => seller.name === application.purchase.seller),
     previousRejectionCount: application.previousRejections.length,
     latestRejection: latestRejection && {

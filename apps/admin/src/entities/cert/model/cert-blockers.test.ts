@@ -17,8 +17,6 @@ const application = (id: string, overrides: Partial<CertApplication>) =>
     appliedAt: new Date(),
     purchase: {
       seller: null,
-      captureUrl: null,
-      receiptUrl: null,
       orderNumber: null,
       orderDate: null,
     },
@@ -46,8 +44,6 @@ describe("certBlockers", () => {
     const purchase = {
       seller: "리디",
       orderNumber: "2026091500231",
-      captureUrl: null,
-      receiptUrl: null,
       orderDate: null,
     };
     const mine = application("m", { format: "ebook", purchase });

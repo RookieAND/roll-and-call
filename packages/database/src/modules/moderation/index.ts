@@ -35,6 +35,8 @@ export {
   type AdminTableKey,
   type AdminTables,
 } from "./queries/load-admin-tables";
+export { getAdminGameContent } from "./queries/get-admin-game-content";
+export { listAdminCertProofs } from "./queries/list-admin-cert-proofs";
 export { loadPendingQueue } from "./queries/load-pending-queue";
 export {
   listAdminAuditRows,

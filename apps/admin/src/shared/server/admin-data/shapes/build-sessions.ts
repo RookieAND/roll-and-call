@@ -14,7 +14,7 @@ import { CONTENT_REASON, reasonLabel } from "@roll-and-call/database/moderation/
 import { GAME_CANCEL_KIND } from "@roll-and-call/database/notifications/model";
 import { groupBy, isNull } from "es-toolkit";
 
-import { gameStatus, plainText } from "@/shared/lib";
+import { gameStatus } from "@/shared/lib";
 
 import { gameStartsAt } from "../game-starts-at";
 import type { Session } from "../types";
@@ -27,7 +27,7 @@ export function buildSessions({
   nicknameOf,
   rulebookLabelOf,
 }: ShapeContext): Session[] {
-  const gameRulebook = (game: Game) =>
+  const gameRulebook = (game: Pick<Game, "rulebookId" | "rule">) =>
     (game.rulebookId && rulebookLabelOf(game.rulebookId)) || game.rule;
   const rosterOf = groupBy(tables.participantRows, (row) => row.gameId);
   const attendanceOf = groupBy(tables.roundAttendanceRows, (row) => row.gameId);
@@ -81,14 +81,6 @@ export function buildSessions({
       applicationNoteUserIds: new Set(
         roster.filter((row) => row.hasApplicationNote).map((row) => row.userId),
       ),
-      synopsis: game.synopsis ? plainText(game.synopsis) : undefined,
-      notices: game.notice
-        ? plainText(game.notice)
-            .split("\n")
-            .filter((line) => line.trim())
-        : [],
-      imageUrls: game.images,
-      thumbnailUrl: game.thumbnailUrl ?? undefined,
       attendanceConfirmedAt: game.attendanceConfirmedAt ?? undefined,
       attendanceFirstConfirmedAt: game.attendanceFirstConfirmedAt ?? undefined,
       attendanceAutoConfirmed: isAutoConfirmedAttendance(game),
