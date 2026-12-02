@@ -16,6 +16,7 @@ import { ConfirmedOpenActions } from "./confirmed-open-actions";
 import { EndedGmActions } from "./ended-gm-actions";
 import { EndedParticipantActions } from "./ended-participant-actions";
 import { GmLiveActions } from "./gm-live-actions";
+import { GmRoundBreakActions } from "./gm-round-break-actions";
 import { GmUpcomingActions } from "./gm-upcoming-actions";
 import { JoinableActions } from "./joinable-actions";
 import { LeftActions } from "./left-actions";
@@ -52,6 +53,8 @@ export function GameActionZone({ game, view, rounds }: GameActionZoneProps) {
       return <EndedGmActions gameId={game.id} reopenable={reopenable(game)} {...view} />;
     case GAME_ACTION_VIEW.gmLive:
       return <GmLiveActions gameId={game.id} {...view} />;
+    case GAME_ACTION_VIEW.gmRoundBreak:
+      return <GmRoundBreakActions gameId={game.id} stage={view.stage} />;
     case GAME_ACTION_VIEW.gmUpcoming:
       return <GmUpcomingActions game={game} calendar={view.calendar} />;
     case GAME_ACTION_VIEW.absent:

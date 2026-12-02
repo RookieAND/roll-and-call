@@ -11,6 +11,8 @@ const dated = (
   status,
   startAt: new Date(`2026-11-${String(day).padStart(2, "0")}T12:00:00+09:00`),
   plannedEndAt: new Date(`2026-11-${String(day).padStart(2, "0")}T16:00:00+09:00`),
+  endedAt: null,
+  attendanceConfirmedAt: null,
   coordinationStart: null,
   coordinationEnd: null,
 });
@@ -19,6 +21,8 @@ const undecided = (roundNo: number): RoundScheduleRound => ({
   status: "unscheduled",
   startAt: null,
   plannedEndAt: null,
+  endedAt: null,
+  attendanceConfirmedAt: null,
   coordinationStart: null,
   coordinationEnd: null,
 });

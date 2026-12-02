@@ -6,7 +6,14 @@ import { roundSlotLabel } from "./round-slot-label";
 
 export type RoundScheduleRound = Pick<
   GameRoundRow,
-  "roundNo" | "status" | "startAt" | "plannedEndAt" | "coordinationStart" | "coordinationEnd"
+  | "roundNo"
+  | "status"
+  | "startAt"
+  | "plannedEndAt"
+  | "endedAt"
+  | "attendanceConfirmedAt"
+  | "coordinationStart"
+  | "coordinationEnd"
 >;
 
 export const ROUND_LINE_MARKER = {

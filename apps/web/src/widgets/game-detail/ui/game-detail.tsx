@@ -26,6 +26,7 @@ import { AppBar, PageShell } from "@/shared/ui";
 
 import { deriveActionView } from "../model/derive-action-view";
 import type { ActionSanction } from "../model/game-action-view";
+import { multiRoundProgressOf } from "../model/multi-round-progress-of";
 import type { ReviewStatus } from "../model/review-status";
 import { GameActionZone } from "./game-action-zone";
 import { GameConditionsSection } from "./game-conditions-section";
@@ -117,6 +118,7 @@ export function GameDetail({
     unmetLines: unmet.map((condition) => condition.unmetLine),
     certUnmet: unmet.some((condition) => condition.key === "cert"),
     review,
+    rounds,
     now,
   });
 
@@ -189,6 +191,8 @@ export function GameDetail({
               deadlineBadge={deadlineBadge}
               sessionBadge={sessionBadge}
               rounds={rounds}
+              progress={multiRoundProgressOf({ game, rounds, now })}
+              now={now}
             />
 
             {game.synopsis && <GameSynopsis synopsis={game.synopsis} />}

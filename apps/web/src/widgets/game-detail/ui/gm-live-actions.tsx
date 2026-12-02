@@ -7,6 +7,7 @@ interface GmLiveActionsProps {
   gameId: string;
   attendanceExpected: boolean;
   attendanceRecorded: boolean;
+  roundNo?: number;
 }
 
 const ATTENDANCE_LINES = ["끝나면 운영 관리에서 출석을 확인하세요."];
@@ -17,13 +18,14 @@ export function GmLiveActions({
   gameId,
   attendanceExpected,
   attendanceRecorded,
+  roundNo,
 }: GmLiveActionsProps) {
   if (!attendanceExpected) return <ManageGameLink gameId={gameId} />;
 
   return (
     <VStack gap="125">
       <ActionNotice
-        title="세션이 진행 중입니다"
+        title={roundNo ? `${roundNo}회차가 진행 중입니다` : "세션이 진행 중입니다"}
         lines={attendanceRecorded ? RECORDED_LINES : ATTENDANCE_LINES}
       />
       <ManageGameLink gameId={gameId} />
