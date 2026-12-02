@@ -5,11 +5,12 @@ export function hostPastAction({
   game,
   finished,
 }: {
-  game: { id: string; attendanceConfirmedAt: Date | string | null };
+  game: { id: string; attendanceConfirmedAt: Date | string | null; roundCount: number };
   finished: boolean;
 }): SessionAction | null {
   if (!finished) return null;
-  if (game.attendanceConfirmedAt) {
+  // 다회차는 회차별로 출석을 확정해 games.attendanceConfirmedAt이 비어 있다. 끝났다면 출석은 모두 확정된 것이다.
+  if (game.attendanceConfirmedAt || game.roundCount > 1) {
     return {
       kind: SESSION_ACTION_KIND.viewSessionReviews,
       label: "후기 보기",
