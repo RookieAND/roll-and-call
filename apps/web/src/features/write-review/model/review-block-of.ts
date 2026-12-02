@@ -1,5 +1,5 @@
 import type { ReviewDraftTarget } from "@roll-and-call/database/reviews";
-import { isNull } from "es-toolkit";
+import { isNil, isNull } from "es-toolkit";
 
 import { PARTICIPANT_STATUS } from "@/entities/game";
 import { canEditReview, deriveReviewState, REVIEW_STATE } from "@/entities/review";
@@ -15,15 +15,21 @@ export function reviewBlockOf(
     suspended,
     isGm,
     confirmedCount,
+    roundEligible,
   }: Pick<
     ReviewDraftTarget,
-    "game" | "participant" | "review" | "suspended" | "isGm" | "confirmedCount"
+    "game" | "participant" | "review" | "suspended" | "isGm" | "confirmedCount" | "roundEligible"
   >,
   now: Date = new Date(),
 ): ReviewBlock | null {
   if (isGm) return gmReviewBlockOf({ game, review, suspended, confirmedCount }, now);
-  if (!participant || participant.status !== PARTICIPANT_STATUS.confirmed) {
-    return REVIEW_BLOCK.unavailable;
+  // 이미 쓴 회차 후기는 나중에 불참으로 고쳐져도 고칠 수 있다.
+  // 다회차는 하차한 사람도 참석한 회차를 쓰므로 현재 상태가 아니라 회차별 자격으로 가린다.
+  if (!participant) return REVIEW_BLOCK.unavailable;
+  if (isNil(roundEligible)) {
+    if (participant.status !== PARTICIPANT_STATUS.confirmed) return REVIEW_BLOCK.unavailable;
+  } else if (!roundEligible && !review) {
+    return REVIEW_BLOCK.notInRound;
   }
   const authorAbsent = participant.absent && isNull(participant.absenceCancelledAt);
 

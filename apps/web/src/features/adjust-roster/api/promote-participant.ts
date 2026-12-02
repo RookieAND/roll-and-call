@@ -69,7 +69,14 @@ export async function promoteParticipant(
         addingCount: 1,
         raiseCapacity,
       });
-      await setParticipantStatus({ transaction, serverId, gameId, userId, status: confirmed });
+      await setParticipantStatus({
+        transaction,
+        serverId,
+        gameId,
+        userId,
+        status: confirmed,
+        lateJoinedAt: game.roundCount > 1 && timing.started ? timing.now : undefined,
+      });
       await notifyRosterChange({
         transaction,
         game,

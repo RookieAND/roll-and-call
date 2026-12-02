@@ -1,4 +1,4 @@
-import type { GameDetailData } from "@roll-and-call/database/games";
+import type { GameDetailData, GameRoundRow } from "@roll-and-call/database/games";
 import { isNil } from "es-toolkit";
 
 import { countConfirmed, isSessionEnded, isSessionStarted } from "@/entities/game";
@@ -10,6 +10,8 @@ import { gmReviewRow } from "./gm-review-button";
 import type { ManageReviewButton } from "./manage-review-button";
 import { MANAGE_ROW_STATE, type ManageRow } from "./manage-row-state";
 import { timeRow } from "./time-row";
+
+const MINUTE_MS = 60_000;
 
 export const CANCELLED_ROW_DETAIL = "취소한 구인입니다";
 
@@ -24,17 +26,22 @@ export function manageRowGroups({
   game,
   gmReview = null,
   roundProgress,
+  rounds,
   now = new Date(),
 }: {
   game: GameDetailData;
   gmReview?: ManageReviewButton | null;
   // 다회차면 회차 기준 「세션 진행」 줄. 명단은 구인이 끝날 때까지 열리고, 구인 수정은 C36-5의 진행 중 수정 범위로 열린다.
   roundProgress?: ManageRow[];
+  // 다회차의 games.confirmedAt은 비어 있을 수 있어 시작 여부를 회차에서 읽는다.
+  rounds?: readonly GameRoundRow[];
   now?: Date;
 }): ManageRowGroups {
   const multiRound = !isNil(roundProgress);
   const ended = multiRound ? !isNil(game.finishedAt) : isSessionEnded(game, now);
-  const started = isSessionStarted(game, now);
+  const started = rounds
+    ? rounds.some((round) => !isNil(round.startAt) && round.startAt <= now)
+    : isSessionStarted(game, now);
   const editLocked = multiRound ? ended : started;
   const editLockedDetail = multiRound
     ? "끝난 구인은 고칠 수 없습니다"
@@ -64,7 +71,20 @@ export function manageRowGroups({
         href: null,
         state: MANAGE_ROW_STATE.locked,
       };
-  const reviewDeadline = started ? reviewWriteDeadline(game) : null;
+  // 다회차의 후기는 이미 시작한 가장 뒤 회차 기준이다(getReviewDraftTarget과 같다).
+  const latestRound = rounds?.findLast((round) => !isNil(round.startAt) && round.startAt <= now);
+  const reviewGame =
+    latestRound?.startAt && latestRound.plannedEndAt
+      ? {
+          ...game,
+          confirmedAt: latestRound.startAt,
+          endedAt: latestRound.endedAt,
+          playMinutes: Math.round(
+            (latestRound.plannedEndAt.getTime() - latestRound.startAt.getTime()) / MINUTE_MS,
+          ),
+        }
+      : game;
+  const reviewDeadline = started ? reviewWriteDeadline(reviewGame) : null;
   const masteringRow = reviewDeadline ? gmReviewRow({ gmReview, gameId: game.id }) : null;
   const review = masteringRow ? [reviewBase, masteringRow] : [reviewBase];
 

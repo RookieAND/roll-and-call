@@ -32,6 +32,8 @@ const firstCome: ActionContext["game"] = {
   attendanceFirstConfirmedAt: null,
   maxPlayers: 4,
   waitlistEnabled: true,
+  roundCount: 1,
+  finishedAt: null,
 };
 const lottery = { ...firstCome, recruitMethod: RECRUIT_METHOD.lottery };
 const fixed = { ...firstCome, scheduleMode: SCHEDULE_MODE.fixed, confirmedAt: at(72) };
@@ -40,6 +42,7 @@ const outsider: ActionContext["viewer"] = {
   status: null,
   absent: false,
   absenceCancelledAt: null,
+  leftReason: null,
   waitlistRank: null,
 };
 const confirmed = { ...outsider, status: PARTICIPANT_STATUS.confirmed };
@@ -57,6 +60,7 @@ const view = (overrides: Partial<ActionContext>) =>
     unmetLines: [],
     certUnmet: false,
     review: REVIEW_STATUS.unavailable,
+    rounds: null,
     now: NOW,
     ...overrides,
   });
@@ -190,6 +194,12 @@ describe("deriveActionView", () => {
     const live = { ...firstCome, confirmedAt: at(-1) };
     const removed = { ...outsider, status: PARTICIPANT_STATUS.removed };
     expect(view({ game: live, viewer: removed })).toEqual({ kind: GAME_ACTION_VIEW.absent });
+    expect(view({ game: live, viewer: { ...removed, leftReason: "removed" } }).kind).toBe(
+      GAME_ACTION_VIEW.absent,
+    );
+    expect(view({ game: live, viewer: { ...removed, leftReason: "mutual" } })).toEqual({
+      kind: GAME_ACTION_VIEW.left,
+    });
     const ended = { ...firstCome, confirmedAt: at(-5) };
     expect(view({ game: ended, viewer: { ...confirmed, absent: true } })).toEqual({
       kind: GAME_ACTION_VIEW.absent,
@@ -385,6 +395,95 @@ describe("선발 구인", () => {
       kind: GAME_ACTION_VIEW.waiting,
       rank: 2,
       resultLink: false,
+    });
+  });
+});
+
+describe("다회차 구인", () => {
+  const multi = { ...firstCome, roundCount: 3, confirmedAt: null };
+  const round = (roundNo: number, start: number | null) => ({
+    roundNo,
+    status: "scheduled" as const,
+    startAt: start === null ? null : at(start),
+    plannedEndAt: start === null ? null : at(start + 3),
+    endedAt: null,
+    attendanceConfirmedAt: null as Date | null,
+    coordinationStart: null,
+    coordinationEnd: null,
+  });
+  const live = [round(1, -1), round(2, 24 * 7), round(3, null)];
+  const betweenDated = [round(1, -24), round(2, 24 * 7), round(3, null)];
+  const betweenUndated = [round(1, -24), round(2, null), round(3, null)];
+  const allPlayed = [round(1, -48), round(2, -24)];
+
+  it("확정 참여자: 진행 중·다음 회차 있음·없음·모두 끝남", () => {
+    expect(view({ game: multi, viewer: confirmed, rounds: live })).toMatchObject({
+      kind: GAME_ACTION_VIEW.scheduled,
+      live: true,
+      round: { kind: "live", roundNo: 1 },
+      calendar: false,
+    });
+    expect(view({ game: multi, viewer: confirmed, rounds: betweenDated })).toMatchObject({
+      live: false,
+      round: { kind: "between", roundNo: 2, startAt: at(24 * 7) },
+    });
+    expect(view({ game: multi, viewer: confirmed, rounds: betweenUndated })).toMatchObject({
+      round: { kind: "between", roundNo: 2, startAt: null },
+    });
+    expect(view({ game: multi, viewer: confirmed, rounds: allPlayed })).toMatchObject({
+      round: { kind: "allPlayed", roundNo: 2 },
+    });
+  });
+
+  it("1회차 시작 전에는 1회차 일시로 일정이 확정된 것으로 본다", () => {
+    expect(
+      view({ game: multi, viewer: confirmed, rounds: [round(1, 24), round(2, null)] }),
+    ).toMatchObject({ kind: GAME_ACTION_VIEW.scheduled, confirmedAt: at(24), calendar: false });
+  });
+
+  it("GM: 진행 중·다음 회차 있음·없음·모두 끝남", () => {
+    expect(view({ game: multi, viewer: gm, rounds: live })).toMatchObject({
+      kind: GAME_ACTION_VIEW.gmLive,
+      roundNo: 1,
+    });
+    expect(view({ game: multi, viewer: gm, rounds: betweenDated })).toEqual({
+      kind: GAME_ACTION_VIEW.gmRoundBreak,
+      stage: { kind: "between", roundNo: 2, startAt: at(24 * 7) },
+    });
+    expect(view({ game: multi, viewer: gm, rounds: betweenUndated })).toEqual({
+      kind: GAME_ACTION_VIEW.gmRoundBreak,
+      stage: { kind: "between", roundNo: 2, startAt: null },
+    });
+    expect(view({ game: multi, viewer: gm, rounds: allPlayed })).toEqual({
+      kind: GAME_ACTION_VIEW.gmRoundBreak,
+      stage: { kind: "allPlayed", roundNo: 2, startAt: null, attendanceRoundNo: 1 },
+    });
+    const firstConfirmed = [{ ...allPlayed[0]!, attendanceConfirmedAt: at(-40) }, allPlayed[1]!];
+    expect(view({ game: multi, viewer: gm, rounds: firstConfirmed })).toMatchObject({
+      stage: { attendanceRoundNo: 2 },
+    });
+  });
+
+  it("회차 사이에도 후기 상태를 그대로 전한다", () => {
+    expect(
+      view({
+        game: multi,
+        viewer: confirmed,
+        rounds: betweenDated,
+        review: REVIEW_STATUS.writable,
+      }),
+    ).toMatchObject({ round: { kind: "between" }, review: REVIEW_STATUS.writable });
+  });
+
+  it("끝난 구인의 날은 finishedAt이다", () => {
+    const ended = { ...multi, confirmedAt: at(-24 * 20), finishedAt: at(-5) };
+    expect(view({ game: ended, viewer: confirmed, rounds: allPlayed })).toMatchObject({
+      kind: GAME_ACTION_VIEW.endedParticipant,
+      endedOn: at(-5),
+    });
+    expect(view({ game: ended, viewer: gm, rounds: allPlayed })).toMatchObject({
+      kind: GAME_ACTION_VIEW.gmEnded,
+      endedOn: at(-5),
     });
   });
 });

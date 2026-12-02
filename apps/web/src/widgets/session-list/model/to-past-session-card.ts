@@ -17,6 +17,7 @@ import {
   type SessionCardBase,
   type SessionContext,
 } from "./session-card-model";
+import { viewerLeftOf } from "./viewer-left-of";
 
 export function toPastSessionCard({
   game,
@@ -28,7 +29,9 @@ export function toPastSessionCard({
   context: SessionContext;
 }): SessionCardBase {
   const { base, state, viewerAbsent } = facts;
-  const finished = state === SESSION_STATE.finished && game.confirmedAt;
+  // 다회차의 confirmedAt은 비어 있을 수 있어 구인이 마쳐진 날로 대신한다.
+  const happenedAt = game.confirmedAt ?? (game.roundCount > 1 ? game.finishedAt : null);
+  const finished = state === SESSION_STATE.finished && happenedAt;
   const player = base.role === SESSION_ROLE.player;
   const waitlistRank = player
     ? (splitRoster(game.participants).waiting.find(
@@ -36,9 +39,9 @@ export function toPastSessionCard({
       )?.waitlistRank ?? null)
     : null;
   // 남의 세션 기록에서는 불참·내보냄도 다른 끝난 세션처럼 보인다(R13).
-  const absent = player && !context.readOnly && viewerAbsent && Boolean(game.confirmedAt);
+  const absent = player && !context.readOnly && viewerAbsent && Boolean(happenedAt);
 
-  const when = game.confirmedAt ? formatMonthDayTime(game.confirmedAt) : null;
+  const when = happenedAt ? formatMonthDayTime(happenedAt) : null;
   const ending = pastEnding({
     waitlistRank,
     absent,
@@ -52,8 +55,10 @@ export function toPastSessionCard({
       ? confirmAttendanceTodo({ game, now: context.now ?? new Date() })
       : null;
 
+  // 회차마다 후기 자격이 달라 중간에 빠진 사람의 카드에는 후기 입구를 두지 않는다.
+  const left = player ? viewerLeftOf({ game, context }) : null;
   const review =
-    player && finished && !absent && !waitlistRank
+    player && finished && !absent && !waitlistRank && !left
       ? reviewNote({ game, context })
       : { caption: null, action: null, scheduleNote: null };
   const hostAction = context.readOnly
@@ -63,7 +68,7 @@ export function toPastSessionCard({
   return {
     ...base,
     chip: SESSION_CHIP.ended,
-    badge: ending.badge,
+    badge: left === "left" ? "하차" : ending.badge,
     badgeColor: absent ? "danger" : "gray",
     titleDanger: absent,
     schedule: ending.schedule,
@@ -78,6 +83,6 @@ export function toPastSessionCard({
     todo: attendanceTodo,
     waitingCount: facts.waitingCount,
     // 부호를 뒤집어 최근에 끝난 것부터 온다.
-    sortKey: -new Date(game.confirmedAt ?? game.endDate).getTime(),
+    sortKey: -new Date(happenedAt ?? game.endDate).getTime(),
   };
 }

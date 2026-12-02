@@ -2,7 +2,9 @@ import { and, eq } from "drizzle-orm";
 
 import { PARTICIPANT_STATUS } from "#db/modules/games/model/participant-status";
 import type { Transaction } from "#db/modules/transaction";
-import { participants } from "#db/schema";
+import { games, participants } from "#db/schema";
+
+import { prewriteEndedRoundAttendance } from "./prewrite-ended-round-attendance";
 
 // 세션 시작 뒤 확정자를 불참으로 내보낸다. 행을 남겨 출석 명단과 불참 기록에 쓰고, 확정이 아니었으면 false.
 // 다회차는 빠진 까닭(leftReason)을 남긴다. 합의 하차(mutual)는 불참 기록을 남기지 않는다.
@@ -14,6 +16,7 @@ export async function markParticipantRemoved({
   absenceReason,
   leftReason,
   absenceAt = null,
+  now = new Date(),
 }: {
   transaction: Transaction;
   serverId: string;
@@ -23,6 +26,7 @@ export async function markParticipantRemoved({
   leftReason?: "removed" | "mutual";
   // 다회차 불참으로 내보내기: 내보낸 회차(이미 시작한 가장 뒤 회차)의 시작 시각.
   absenceAt?: Date | null;
+  now?: Date;
 }) {
   const mutual = leftReason === "mutual";
   const marked = await transaction
@@ -43,5 +47,13 @@ export async function markParticipantRemoved({
       ),
     )
     .returning({ userId: participants.userId });
-  return marked.length > 0;
+  if (marked.length === 0) return false;
+  const [game] = await transaction
+    .select({ roundCount: games.roundCount })
+    .from(games)
+    .where(and(eq(games.serverId, serverId), eq(games.id, gameId)));
+  if (game && game.roundCount > 1) {
+    await prewriteEndedRoundAttendance({ transaction, serverId, gameId, userId, now });
+  }
+  return true;
 }

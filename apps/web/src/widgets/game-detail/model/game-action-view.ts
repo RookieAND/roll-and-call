@@ -1,6 +1,11 @@
 import type { Game } from "@roll-and-call/database";
 
-import type { ConfirmedLeaveBlock, GameCancelKind, ParticipantStatus } from "@/entities/game";
+import type {
+  ConfirmedLeaveBlock,
+  GameCancelKind,
+  ParticipantStatus,
+  RoundScheduleRound,
+} from "@/entities/game";
 
 import type { ReviewStatus } from "./review-status";
 
@@ -9,8 +14,10 @@ export const GAME_ACTION_VIEW = {
   cancelled: "cancelled",
   gmEnded: "gmEnded",
   gmLive: "gmLive",
+  gmRoundBreak: "gmRoundBreak",
   gmUpcoming: "gmUpcoming",
   absent: "absent",
+  left: "left",
   endedParticipant: "endedParticipant",
   endedOther: "endedOther",
   lotteryApplied: "lotteryApplied",
@@ -48,6 +55,8 @@ export type ActionGame = Pick<
   | "maxPlayers"
   | "waitlistEnabled"
   | "visibility"
+  | "roundCount"
+  | "finishedAt"
 >;
 
 export interface ActionViewer {
@@ -55,6 +64,7 @@ export interface ActionViewer {
   status: ParticipantStatus | null;
   absent: boolean;
   absenceCancelledAt: Date | null;
+  leftReason: string | null;
   waitlistRank: number | null;
 }
 
@@ -76,7 +86,18 @@ export interface ActionContext {
   // 못 채운 조건에 룰북 인증이 들어 있는지. 인증하러 가는 버튼을 붙인다.
   certUnmet: boolean;
   review: ReviewStatus;
+  // 여러 번 진행하는 구인의 모든 회차. 한 번 구인이면 null이다.
+  rounds: readonly RoundScheduleRound[] | null;
   now: Date;
+}
+
+// 다회차에서 1회차가 시작된 뒤의 단계. 어느 회차인지와 그 회차의 시작 시각(없을 수 있음)이다.
+export interface RoundStage {
+  kind: "live" | "between" | "allPlayed";
+  roundNo: number;
+  startAt: Date | null;
+  // allPlayed에서 출석을 가장 먼저 확인해야 하는 회차(출석 확정 전 가장 앞 회차, 없으면 마지막).
+  attendanceRoundNo?: number;
 }
 
 // 조율형은 [일정 조율]·[일정 보기], 추첨 뒤에는 [결과 보러 가기]를 붙인다. [캘린더에 추가]는 canAddToCalendar로만 정한다.
@@ -107,9 +128,16 @@ export type GameActionView =
       attendanceExpected: boolean;
       // 진행 중에 출석을 이미 확정했다.
       attendanceRecorded: boolean;
+      // 다회차에서 진행 중인 회차.
+      roundNo?: number;
+    }
+  | {
+      kind: typeof GAME_ACTION_VIEW.gmRoundBreak;
+      stage: RoundStage;
     }
   | { kind: typeof GAME_ACTION_VIEW.gmUpcoming; calendar: boolean }
   | { kind: typeof GAME_ACTION_VIEW.absent }
+  | { kind: typeof GAME_ACTION_VIEW.left }
   | {
       kind: typeof GAME_ACTION_VIEW.endedParticipant;
       endedOn: Date;
@@ -127,8 +155,10 @@ export type GameActionView =
   | { kind: typeof GAME_ACTION_VIEW.waiting; rank: number; resultLink: boolean; selection: boolean }
   | ({
       kind: typeof GAME_ACTION_VIEW.scheduled;
-      confirmedAt: Date;
+      // 다회차의 진행 단계 안내에는 일정이 없을 수 있다.
+      confirmedAt: Date | null;
       live: boolean;
+      round?: RoundStage;
       // 진행 중에만 의미가 있다. 시작 시각부터 후기를 쓸 수 있다.
       review: ReviewStatus;
     } & ActionLinks)

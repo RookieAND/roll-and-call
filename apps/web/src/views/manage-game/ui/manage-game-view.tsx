@@ -75,10 +75,6 @@ export async function ManageGameView({ id }: ManageGameViewProps) {
     kind: GAME_CANCEL_KIND.gm,
     roster: game.participants,
   }).length;
-  const { stage, stats, cancelNote, deadlineNote } = manageSummary({ game, responses });
-  const summaryStats = stats.some((stat) => stat.label === SCHEDULE_LABEL)
-    ? stats.filter((stat) => SCHEDULE_KEY_LABELS.includes(stat.label))
-    : stats;
   const canReopen = canReopenGame({ game, userId: user.id, serverId: server.id });
   const reviewTarget = await getReviewDraftTarget({
     serverId: server.id,
@@ -89,6 +85,14 @@ export async function ManageGameView({ id }: ManageGameViewProps) {
   const now = new Date();
   const rounds =
     game.roundCount > 1 ? await listGameRounds({ serverId: server.id, gameId: id }) : null;
+  const { stage, stats, cancelNote, deadlineNote } = manageSummary({
+    game,
+    responses,
+    rounds: rounds ?? undefined,
+  });
+  const summaryStats = stats.some((stat) => stat.label === SCHEDULE_LABEL)
+    ? stats.filter((stat) => SCHEDULE_KEY_LABELS.includes(stat.label))
+    : stats;
   const roundProgress = rounds ? multiRoundProgressRows({ game, rounds, now }) : undefined;
   const shownStats = rounds ? multiRoundStats({ stats, rounds, now }) : summaryStats;
   const roundStage = rounds ? multiRoundStage({ game, rounds, now }) : null;
@@ -98,6 +102,7 @@ export async function ManageGameView({ id }: ManageGameViewProps) {
     game,
     gmReview,
     roundProgress,
+    rounds: rounds ?? undefined,
     now,
   });
   const timeline = rounds

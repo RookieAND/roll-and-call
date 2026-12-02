@@ -24,6 +24,7 @@ export async function addLateParticipant({
   const values = {
     status: PARTICIPANT_STATUS.confirmed,
     lateJoined: true,
+    lateJoinedAt: new Date(),
     leftReason: null,
     absent: false,
     absenceReason: null,

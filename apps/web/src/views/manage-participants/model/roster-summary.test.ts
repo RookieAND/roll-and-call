@@ -15,6 +15,7 @@ function member(userId: string, waitlistRank: number | null): ManagedMember {
     joinedAt: new Date("2026-09-18T00:00:00Z"),
     applicationNote: null,
     removed: false,
+    mutualLeft: false,
   };
 }
 

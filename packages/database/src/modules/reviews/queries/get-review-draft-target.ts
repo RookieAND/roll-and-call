@@ -2,7 +2,7 @@ import { and, count, eq } from "drizzle-orm";
 import { isNull } from "es-toolkit";
 
 import { db } from "#db/client";
-import { PARTICIPANT_STATUS } from "#db/modules/games/model";
+import { canReviewRound, PARTICIPANT_STATUS } from "#db/modules/games/model";
 import {
   firstRoundAttendanceConfirmedAtSql,
   firstRoundEndedAtSql,
@@ -10,14 +10,14 @@ import {
 } from "#db/modules/games/queries/first-round-sql";
 import { findActiveSanction } from "#db/modules/moderation";
 import { memberNicknameSql } from "#db/modules/profiles";
-import { games, participants, profiles, sessionReviews } from "#db/schema";
+import { games, participants, profiles, roundAttendances, sessionReviews } from "#db/schema";
 
 import { pickReviewRound } from "./pick-review-round";
 
 const MINUTE_MS = 60_000;
 
 // 다회차는 회차마다 후기를 쓴다. roundNo가 없으면 이미 시작한 가장 뒤 회차를 고르고, 시각·출석 확정·내 후기를 그 회차 것으로 바꾼다.
-// 그 회차에 빠진 사람도 쓸 수 있으므로 다회차에서는 불참으로 보류하지 않는다. 단발은 그대로다.
+// 다회차는 불참으로 보류하지 않고 회차별 자격(roundEligible)으로 가린다. 단발은 그대로다.
 export async function getReviewDraftTarget({
   serverId,
   gameId,
@@ -71,10 +71,11 @@ export async function getReviewDraftTarget({
         eq(sessionReviews.authorId, userId),
       );
 
-  const [[participant], [review], sanction, [confirmed]] = await Promise.all([
+  const [[participant], [review], sanction, [confirmed], [attendance]] = await Promise.all([
     db
       .select({
         status: participants.status,
+        lateJoinedAt: participants.lateJoinedAt,
         absent: participants.absent,
         absenceCancelledAt: participants.absenceCancelledAt,
       })
@@ -98,12 +99,27 @@ export async function getReviewDraftTarget({
           eq(participants.status, PARTICIPANT_STATUS.confirmed),
         ),
       ),
+    round
+      ? db
+          .select({ attended: roundAttendances.attended })
+          .from(roundAttendances)
+          .where(and(eq(roundAttendances.roundId, round.id), eq(roundAttendances.userId, userId)))
+      : [],
   ]);
+  const roundEligible =
+    round &&
+    participant &&
+    participant.status !== PARTICIPANT_STATUS.waiting &&
+    game.gmId !== userId
+      ? canReviewRound({ round, participant, attended: attendance?.attended ?? null })
+      : null;
 
   return {
     game: timedGame,
     round: round && { id: round.id, roundNo: round.roundNo },
     participant: participant && round ? { ...participant, absent: false } : (participant ?? null),
+    // 다회차 회차의 후기 자격. 단발이거나 GM이면 null이다.
+    roundEligible,
     review: review ?? null,
     suspended: !isNull(sanction),
     isGm: game.gmId === userId,

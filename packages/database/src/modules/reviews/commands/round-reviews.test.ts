@@ -1,7 +1,15 @@
 import { asc, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { gameRounds, games, participants, profiles, servers, sessionReviews } from "#db/schema";
+import {
+  gameRounds,
+  games,
+  participants,
+  profiles,
+  roundAttendances,
+  servers,
+  sessionReviews,
+} from "#db/schema";
 
 import { getReviewDraftTarget } from "../queries/get-review-draft-target";
 import { insertReview } from "./insert-review";
@@ -120,5 +128,62 @@ describe("회차 후기 목록", () => {
     expect(participantReviews.map((row) => row.roundNo).toSorted()).toEqual([1, 2]);
     const second = participantReviews.find((row) => row.roundNo === 2);
     expect(second?.roundStartAt).toEqual(new Date(BASE + WEEK));
+  });
+});
+
+describe("회차별 후기 자격", () => {
+  it("하차한 사람은 참석한 확정 회차만 쓰고 그 뒤 회차는 쓰지 못한다", async () => {
+    const leaverId = "00000000-0000-4000-8000-000000000004";
+    await db.insert(profiles).values({ id: leaverId, discordId: "leaver", username: "leaver" });
+    await db.insert(participants).values({
+      serverId: SERVER_ID,
+      gameId,
+      userId: leaverId,
+      status: "removed",
+      leftReason: "mutual",
+    });
+    const [first] = await db
+      .select()
+      .from(gameRounds)
+      .where(eq(gameRounds.gameId, gameId))
+      .orderBy(asc(gameRounds.roundNo));
+    await db
+      .update(gameRounds)
+      .set({ attendanceConfirmedAt: new Date(BASE + 5 * HOUR) })
+      .where(eq(gameRounds.id, first!.id));
+    await db.insert(roundAttendances).values({
+      serverId: SERVER_ID,
+      roundId: first!.id,
+      gameId,
+      userId: leaverId,
+      attended: true,
+    });
+    const eligibleOf = async (roundNo: number) =>
+      (
+        await getReviewDraftTarget({
+          serverId: SERVER_ID,
+          gameId,
+          userId: leaverId,
+          roundNo,
+          now: new Date(BASE + 3 * WEEK),
+        })
+      )?.roundEligible;
+    expect(await eligibleOf(1)).toBe(true);
+    expect(await eligibleOf(2)).toBe(false);
+  });
+
+  it("대기자는 회차 자격을 판정하지 않는다", async () => {
+    const waiterId = "00000000-0000-4000-8000-000000000005";
+    await db.insert(profiles).values({ id: waiterId, discordId: "waiter", username: "waiter" });
+    await db
+      .insert(participants)
+      .values({ serverId: SERVER_ID, gameId, userId: waiterId, status: "waiting" });
+    const target = await getReviewDraftTarget({
+      serverId: SERVER_ID,
+      gameId,
+      userId: waiterId,
+      roundNo: 1,
+    });
+    expect(target?.roundEligible).toBeNull();
   });
 });

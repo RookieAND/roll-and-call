@@ -334,6 +334,8 @@ export const participants = pgTable(
     absenceAddedReason: text("absence_added_reason"),
     // 1회차가 시작된 뒤 합류한 사람. 완주로 세지 않는다.
     lateJoined: boolean("late_joined").notNull().default(false),
+    // 중도 합류한 시각. 합류 전에 끝난 회차의 출석·후기 대상에서 뺀다.
+    lateJoinedAt: timestamp("late_joined_at", { withTimezone: true }),
     leftReason: participantLeftReason("left_reason"),
     // 불참 기록의 기준 시각(30일을 세는 시작). 다회차 [불참으로 내보내기]는 내보낸 회차의 시작 시각이고, 단발은 비워 두고 구인 시작을 쓴다.
     absenceAt: timestamp("absence_at", { withTimezone: true }),

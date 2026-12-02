@@ -73,7 +73,10 @@ export function multiRoundProgressRows({
         }
       : {
           ...endBase,
-          detail: "회차가 진행 중일 때 마칠 수 있습니다",
+          detail:
+            game.finishedAt || game.cancelledAt
+              ? "구인이 끝났습니다"
+              : "회차가 진행 중일 때 마칠 수 있습니다",
           state: MANAGE_ROW_STATE.locked,
         };
 

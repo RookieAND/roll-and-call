@@ -51,6 +51,10 @@ export function deriveSessionState(
 ): SessionState {
   const nowTime = now.getTime();
   const deadlinePassed = new Date(endDate).getTime() < nowTime;
+  // 다회차의 confirmedAt은 비어 있을 수 있어 끝남은 finishedAt만으로 가른다.
+  if ((roundCount ?? 1) > 1 && finishedAt && new Date(finishedAt).getTime() <= nowTime) {
+    return SESSION_STATE.finished;
+  }
   if (confirmedAt) {
     // 시작이 아니라 플레이타임만큼 지나야 끝난 것이다. 진행 중인 세션은 아직 종료가 아니다.
     if (isSessionEnded({ confirmedAt, playMinutes, endedAt, roundCount, finishedAt }, now)) {
@@ -62,7 +66,13 @@ export function deriveSessionState(
     }
     return SESSION_STATE.confirmed;
   }
-  if (deadlinePassed) return SESSION_STATE.closed;
+  // 모집이 끝나 진행 중인 다회차(confirmedAt이 비어 있음)는 무산이 아니다. 조율형은 호출하는 쪽의 awaitingTime이 이미 막는다.
+  const runningMultiRound =
+    (roundCount ?? 1) > 1 &&
+    !finishedAt &&
+    confirmedCount > 0 &&
+    scheduleMode !== SCHEDULE_MODE.coordinate;
+  if (deadlinePassed) return runningMultiRound ? SESSION_STATE.confirmed : SESSION_STATE.closed;
   if (confirmedCount < maxPlayers) return SESSION_STATE.recruiting;
   return scheduleMode === SCHEDULE_MODE.coordinate
     ? SESSION_STATE.scheduling

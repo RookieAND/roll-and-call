@@ -141,6 +141,90 @@ describe("회차 출석", () => {
     expect((await gameOf(gameId)).finishedAt).toBeNull();
   });
 
+  it("회차가 끝난 뒤 합류한 사람은 그 회차 출석에 쓰지 않는다", async () => {
+    const gameId = await seedGame({ count: 3 });
+    await db
+      .update(participants)
+      .set({ lateJoined: true, lateJoinedAt: new Date(BASE + 6 * HOUR) })
+      .where(and(eq(participants.gameId, gameId), eq(participants.userId, BOB)));
+    await db.transaction((transaction) =>
+      confirmRoundAttendance({
+        transaction,
+        serverId: SERVER_ID,
+        gameId,
+        roundNo: 1,
+        absentUserIds: [],
+        at: new Date(BASE + 7 * HOUR),
+      }),
+    );
+    const [first, second] = await roundsOf(gameId);
+    const rowsOf = (roundId: string) =>
+      db.select().from(roundAttendances).where(eq(roundAttendances.roundId, roundId));
+    expect((await rowsOf(first!.id)).map((row) => row.userId)).toEqual([ALICE]);
+    await autoConfirmRoundAttendance(new Date(BASE + WEEK + 28 * HOUR));
+    expect((await rowsOf(second!.id)).map((row) => row.userId).toSorted()).toEqual([ALICE, BOB]);
+  });
+
+  it("확정한 회차에서 합의 하차한 사람도 GM이 다시 확정하면 불참으로 바뀐다", async () => {
+    const { markParticipantRemoved } = await import("./mark-participant-removed");
+    const gameId = await seedGame({ count: 3 });
+    const confirm = (absentUserIds: string[]) =>
+      db.transaction((transaction) =>
+        confirmRoundAttendance({
+          transaction,
+          serverId: SERVER_ID,
+          gameId,
+          roundNo: 1,
+          absentUserIds,
+          at: new Date(BASE + 5 * HOUR),
+        }),
+      );
+    await confirm([]);
+    await db.transaction((transaction) =>
+      markParticipantRemoved({
+        transaction,
+        serverId: SERVER_ID,
+        gameId,
+        userId: BOB,
+        absenceReason: null,
+        leftReason: "mutual",
+        now: new Date(BASE + 6 * HOUR),
+      }),
+    );
+    await confirm([BOB]);
+    const [first] = await roundsOf(gameId);
+    const rows = await db
+      .select()
+      .from(roundAttendances)
+      .where(eq(roundAttendances.roundId, first!.id));
+    expect(new Map(rows.map((row) => [row.userId, row.attended])).get(BOB)).toBe(false);
+  });
+
+  it("끝났지만 확정 전인 회차는 빠질 때 참석 기록을 먼저 남기고 확정한 회차는 건드리지 않는다", async () => {
+    const { markParticipantRemoved } = await import("./mark-participant-removed");
+    const gameId = await seedGame({ count: 3 });
+    const [first, second] = await roundsOf(gameId);
+    await db
+      .update(gameRounds)
+      .set({ attendanceConfirmedAt: new Date(BASE + 5 * HOUR) })
+      .where(eq(gameRounds.id, second!.id));
+    await db.transaction((transaction) =>
+      markParticipantRemoved({
+        transaction,
+        serverId: SERVER_ID,
+        gameId,
+        userId: BOB,
+        absenceReason: null,
+        leftReason: "mutual",
+        now: new Date(BASE + WEEK + 5 * HOUR),
+      }),
+    );
+    const rows = await db.select().from(roundAttendances).where(eq(roundAttendances.userId, BOB));
+    const mine = rows.filter((row) => row.gameId === gameId);
+    expect(mine.map((row) => row.roundId)).toEqual([first!.id]);
+    expect(mine[0]!.attended).toBe(true);
+  });
+
   it("마지막 회차를 마치면 구인이 끝난다", async () => {
     const gameId = await seedGame({ count: 2 });
     const endedAt = new Date(BASE + WEEK + HOUR);

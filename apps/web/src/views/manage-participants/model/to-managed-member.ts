@@ -6,6 +6,7 @@ type ParticipantRow = RosterMember<{
   userId: string;
   joinedAt: Date;
   status: ParticipantStatus;
+  leftReason: string | null;
   user: { username: string; avatarUrl: string | null } | null;
 }>;
 
@@ -27,5 +28,6 @@ export function toManagedMember({
     joinedAt: participant.joinedAt,
     applicationNote,
     removed: participant.status === PARTICIPANT_STATUS.removed,
+    mutualLeft: participant.leftReason === "mutual",
   };
 }

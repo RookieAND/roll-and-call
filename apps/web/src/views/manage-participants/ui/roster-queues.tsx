@@ -116,7 +116,13 @@ export function RosterQueues({
               member={member}
               note={note.text}
               noteForeground={note.foreground}
-              badge={member.removed && <Badge colorPalette="danger">불참</Badge>}
+              badge={
+                member.removed && (
+                  <Badge colorPalette={member.mutualLeft ? "gray" : "danger"}>
+                    {member.mutualLeft ? "하차" : "불참"}
+                  </Badge>
+                )
+              }
               dimmed={member.removed}
               action={rowAction(member)}
               quote={member.removed ? null : member.applicationNote}

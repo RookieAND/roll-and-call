@@ -50,10 +50,16 @@ export async function GameDetailView({ id }: GameDetailViewProps) {
   const takesPartInGame =
     participant?.status === PARTICIPANT_STATUS.confirmed ||
     isGameGm({ gmId: game.gmId, userId: viewerId });
-  const needsReview = viewerId && takesPartInGame && isSessionStarted(game, now);
+  // 다회차의 games.confirmedAt은 비어 있을 수 있어 시작 여부를 회차에서 읽는다. 회차가 하나뿐이면 games 행이 곧 회차다.
+  const rounds =
+    game.roundCount > 1 ? await listGameRounds({ serverId: server.id, gameId: id }) : null;
+  const started = rounds
+    ? rounds.some((round) => round.startAt && round.startAt <= now)
+    : isSessionStarted(game, now);
+  const needsReview = viewerId && takesPartInGame && started;
   // 참여 조건은 신청을 고민하는 사람(참여 기록 없는 로그인 사용자)에게만 내 현황과 견준다.
   const needsStanding = needsSanction && (game.minRulePlays !== null || game.requireRulebookCert);
-  const [sanction, standing, reviewTarget, titleSheets, rounds] = await Promise.all([
+  const [sanction, standing, reviewTarget, titleSheets] = await Promise.all([
     needsSanction ? findActiveSanction({ serverId: server.id, userId: viewerId, now }) : null,
     needsStanding
       ? loadParticipationStanding({
@@ -71,8 +77,6 @@ export async function GameDetailView({ id }: GameDetailViewProps) {
       userIds: [game.gmId, ...game.participants.map((row) => row.userId)],
       now,
     }),
-    // 회차가 하나뿐인 구인은 games 행이 곧 회차라 따로 읽지 않는다.
-    game.roundCount > 1 ? listGameRounds({ serverId: server.id, gameId: id }) : null,
   ]);
   const review = needsReview ? reviewStatusOf(reviewTarget, now) : REVIEW_STATUS.unavailable;
 

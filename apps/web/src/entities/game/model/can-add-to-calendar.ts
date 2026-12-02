@@ -14,11 +14,13 @@ export function canAddToCalendar({
   viewerRole,
   now = new Date(),
 }: {
-  game: { cancelledAt: Date | null; confirmedAt: Date | null };
+  game: { cancelledAt: Date | null; confirmedAt: Date | null; roundCount?: number };
   viewerRole: CalendarViewerRole;
   now?: Date;
 }): boolean {
   if (viewerRole === CALENDAR_VIEWER_ROLE.other) return false;
+  // 회차마다 일정이 달라 하나의 일정으로 넣을 수 없다.
+  if ((game.roundCount ?? 1) > 1) return false;
   if (!isNil(game.cancelledAt) || isNil(game.confirmedAt)) return false;
   return !isSessionStarted(game, now);
 }

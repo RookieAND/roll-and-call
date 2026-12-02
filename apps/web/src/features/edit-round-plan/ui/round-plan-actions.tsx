@@ -3,6 +3,7 @@
 import { Button, Card, Text, VStack } from "@roll-and-call/ui";
 import { useState } from "react";
 
+import { canFinishEarly } from "../model/can-finish-early";
 import { AddRoundSheet } from "./add-round-sheet";
 import { FinishEarlyDialog } from "./finish-early-dialog";
 import { PlanRow } from "./plan-row";
@@ -29,7 +30,7 @@ export function RoundPlanActions({
   const [counting, setCounting] = useState(false);
   const [adding, setAdding] = useState(false);
   const [finishing, setFinishing] = useState(false);
-  const canFinish = startedCount > 0;
+  const canFinish = canFinishEarly({ roundCount, startedCount });
 
   return (
     <>

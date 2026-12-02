@@ -1,5 +1,5 @@
 import type { GameDetailData } from "@roll-and-call/database/games";
-import { formatPlayRange } from "@roll-and-call/database/games/model";
+import { formatPlayRange, type MultiRoundProgress } from "@roll-and-call/database/games/model";
 import { Avatar, Badge, Card, HStack, Text } from "@roll-and-call/ui";
 import type { ReactNode } from "react";
 
@@ -10,7 +10,7 @@ import {
   type RoundScheduleRound,
 } from "@/entities/game";
 import { MemberTitle } from "@/features/view-badge";
-import { formatDateTime, formatGameSchedule } from "@/shared/lib";
+import { ddayKst, formatDateTime, formatDday, formatGameSchedule } from "@/shared/lib";
 import { ServerLink } from "@/shared/ui";
 
 import { GameSupplementList } from "./game-supplement-list";
@@ -23,6 +23,45 @@ interface GameInfoTableProps {
   sessionBadge: string | null;
   // 여러 번 진행하는 구인의 회차. 없으면 일정 줄을 눌러 열 시트가 없다.
   rounds?: readonly RoundScheduleRound[] | null;
+  // 1회차가 시작된 뒤에는 「첫 회」 대신 지금 회차와 다음 회차를 보인다.
+  progress?: MultiRoundProgress<RoundScheduleRound> | null;
+  now: Date;
+}
+
+function roundProgressRow({
+  progress,
+  now,
+}: {
+  progress: MultiRoundProgress<RoundScheduleRound>;
+  now: Date;
+}) {
+  if (progress.kind === "live") {
+    return {
+      label: "현재 회차",
+      value: (
+        <HStack align="center" gap="100" wrap className="min-w-0">
+          <span>{`${progress.round.roundNo}회차`}</span>
+          <Badge colorPalette="primary">진행 중</Badge>
+        </HStack>
+      ),
+    };
+  }
+  if (progress.kind !== "between") return null;
+  const { roundNo, startAt } = progress.next;
+  return {
+    label: "다음 회차",
+    value: startAt ? (
+      <HStack align="center" gap="100" wrap className="min-w-0">
+        <Badge colorPalette="gray">{`${roundNo}회차`}</Badge>
+        <span>{formatDateTime(startAt)}</span>
+        <Badge colorPalette="primary" className="tabular-nums">
+          {formatDday(ddayKst(startAt, now))}
+        </Badge>
+      </HStack>
+    ) : (
+      `${roundNo}회차 조율 중`
+    ),
+  };
 }
 
 export function GameInfoTable({
@@ -31,6 +70,8 @@ export function GameInfoTable({
   deadlineBadge,
   sessionBadge,
   rounds,
+  progress = null,
+  now,
 }: GameInfoTableProps) {
   const playRange = formatPlayRange(game.playMinutesMin, game.playMinutes);
   const detailRows = multiRoundDetailRows(game);
@@ -60,6 +101,7 @@ export function GameInfoTable({
       {badge}
     </HStack>
   );
+  const progressHead = progress && roundProgressRow({ progress, now });
   const totalPlayLabel = detailRows
     ? formatPlayRange(
         game.playMinutesMin && game.playMinutesMin * game.roundCount,
@@ -110,7 +152,7 @@ export function GameInfoTable({
     ...(isPrivate ? [] : [deadlineRow]),
     ...(detailRows
       ? [
-          { label: "첫 회", value: firstHead },
+          progressHead ?? { label: "첫 회", value: firstHead },
           { label: "진행", value: detailRows.pace },
         ]
       : [{ label: "세션 일정", value: scheduleHead }]),

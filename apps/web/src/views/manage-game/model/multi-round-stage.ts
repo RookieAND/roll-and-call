@@ -1,5 +1,5 @@
 import type { GameRoundRow } from "@roll-and-call/database/games";
-import { roundEndAt } from "@roll-and-call/database/games/model";
+import { multiRoundProgress } from "@roll-and-call/database/games/model";
 import { isNil } from "es-toolkit";
 
 export type MultiRoundStage = { label: string; tone: "primary" | "gray"; note: string | null };
@@ -20,22 +20,18 @@ export function multiRoundStage({
   now: Date;
 }): MultiRoundStage | null {
   if (game.finishedAt || game.cancelledAt) return null;
-  const started = rounds.filter((round) => !isNil(round.startAt) && round.startAt <= now);
-  if (started.length === 0) return null;
-  const current = started.find((round) => {
-    const endAt = roundEndAt(round);
-    return !isNil(endAt) && endAt > now;
-  });
-  if (current) {
+  const progress = multiRoundProgress({ rounds, now });
+  if (!progress || progress.kind === "before") return null;
+  if (progress.kind === "live") {
     return {
-      label: `${current.roundNo}/${game.roundCount}회차 진행 중`,
+      label: `${progress.round.roundNo}/${game.roundCount}회차 진행 중`,
       tone: "primary",
       note: null,
     };
   }
-  const nextScheduled = rounds.some((round) => !isNil(round.startAt) && round.startAt > now);
+  if (progress.kind === "allPlayed") return { label: "출석 확인 대기", tone: "gray", note: null };
   const note =
-    game.roundScheduleKind === "coordinated" && !nextScheduled
+    game.roundScheduleKind === "coordinated" && isNil(progress.next.startAt)
       ? "다음 회차 일정을 잡아 주세요."
       : null;
   return { label: "다음 회차 대기", tone: "gray", note };

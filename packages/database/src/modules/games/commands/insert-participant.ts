@@ -14,6 +14,7 @@ export async function insertParticipant({
   status,
   waitlistedAt,
   applicationNote,
+  lateJoinedAt,
 }: {
   transaction: Transaction;
   serverId: string;
@@ -22,6 +23,7 @@ export async function insertParticipant({
   status: ParticipantStatus;
   waitlistedAt?: Date;
   applicationNote?: string | null;
+  lateJoinedAt?: Date;
 }) {
   const inserted = await transaction
     .insert(participants)
@@ -31,6 +33,8 @@ export async function insertParticipant({
       userId,
       status,
       applicationNote,
+      lateJoined: lateJoinedAt ? true : undefined,
+      lateJoinedAt,
       waitlistedAt: status === PARTICIPANT_STATUS.waiting ? waitlistedAt : undefined,
     })
     .onConflictDoNothing()
