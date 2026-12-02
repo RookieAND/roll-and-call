@@ -1,6 +1,10 @@
 import "server-only";
-import { findGameRound } from "@roll-and-call/database/games";
-import { isRoundOpen, PARTICIPANT_STATUS } from "@roll-and-call/database/games/model";
+import { getRoundAttendance } from "@roll-and-call/database/games";
+import {
+  isRoundOpen,
+  PARTICIPANT_STATUS,
+  wasOnRoundRoster,
+} from "@roll-and-call/database/games/model";
 
 import { DISCORD_ATTENDANCE_MESSAGE } from "../model/discord-attendance-message";
 import {
@@ -37,8 +41,12 @@ export async function openAttendanceFromDiscord({
   const attendancePath = roundNo
     ? `/games/${game.id}/attendance?round=${roundNo}`
     : `/games/${game.id}/attendance`;
+  // 다회차는 그 회차 명단에 든 사람과 이미 기록이 있는 사람이 선택지다(웹 화면과 같다).
+  let recorded = new Set<string>();
+  let roundRoster: ((participant: { lateJoinedAt: Date | null }) => boolean) | null = null;
   if (roundNo) {
-    const round = await findGameRound({ serverId: server.id, gameId: game.id, roundNo });
+    const found = await getRoundAttendance({ serverId: server.id, gameId: game.id, roundNo });
+    const round = found?.round;
     if (!round || !isRoundOpen({ round, now: new Date() })) {
       return {
         kind: "reply",
@@ -51,6 +59,8 @@ export async function openAttendanceFromDiscord({
         reply: reply(DISCORD_ATTENDANCE_MESSAGE.alreadyConfirmed, webUrl(attendancePath)),
       };
     }
+    recorded = new Set(found.attendance.map((row) => row.userId));
+    roundRoster = (participant) => wasOnRoundRoster({ participant, round });
   } else if (game.attendanceConfirmedAt) {
     return {
       kind: "reply",
@@ -58,7 +68,12 @@ export async function openAttendanceFromDiscord({
     };
   }
   const options = game.participants
-    .filter((participant) => participant.status === PARTICIPANT_STATUS.confirmed)
+    .filter(
+      (participant) =>
+        recorded.has(participant.userId) ||
+        (participant.status === PARTICIPANT_STATUS.confirmed &&
+          (!roundRoster || roundRoster(participant))),
+    )
     .map((participant) => ({ userId: participant.userId, name: participant.user.username }));
   if (options.length === 0) {
     return { kind: "reply", reply: reply(DISCORD_ATTENDANCE_MESSAGE.noAttendee) };

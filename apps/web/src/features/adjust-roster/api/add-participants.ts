@@ -86,10 +86,30 @@ export async function addParticipants(
       });
 
       for (const userId of invitedIds) {
-        if (statuses.get(userId)) {
-          await setParticipantStatus({ transaction, serverId, gameId, userId, status: confirmed });
+        const previous = statuses.get(userId);
+        // 시작한 다회차에 새로 확정되는 사람은 중도 합류다. 앞서 참석했다 내보낸 사람은 그대로 둔다.
+        const lateJoinedAt =
+          game.roundCount > 1 && timing.started && previous !== PARTICIPANT_STATUS.removed
+            ? timing.now
+            : undefined;
+        if (previous) {
+          await setParticipantStatus({
+            transaction,
+            serverId,
+            gameId,
+            userId,
+            status: confirmed,
+            lateJoinedAt,
+          });
         } else {
-          await insertParticipant({ transaction, serverId, gameId, userId, status: confirmed });
+          await insertParticipant({
+            transaction,
+            serverId,
+            gameId,
+            userId,
+            status: confirmed,
+            lateJoinedAt,
+          });
         }
       }
       await notifyRosterChange({

@@ -151,7 +151,7 @@ describe("다회차 참여자가 서버를 떠난다", () => {
     expect((await gameOf(gameId)).finishedAt).toBeNull();
   });
 
-  it("회차 사이에는 출석 행을 만들지 않고 server_left로 뺀다", async () => {
+  it("회차 사이에는 끝났지만 확정 전인 회차의 참석만 남기고 server_left로 뺀다", async () => {
     const gameId = await seedGame("between");
     await release(ALICE);
     expect(await participantOf(gameId, ALICE)).toMatchObject({
@@ -159,7 +159,7 @@ describe("다회차 참여자가 서버를 떠난다", () => {
       leftReason: "server_left",
       absent: false,
     });
-    expect(await attendanceOf(gameId)).toHaveLength(0);
+    expect(await attendanceOf(gameId)).toMatchObject([{ attended: true }]);
   });
 });
 

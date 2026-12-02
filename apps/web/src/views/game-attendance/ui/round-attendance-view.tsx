@@ -3,7 +3,11 @@ import {
   getRoundAttendance,
   listGameRounds,
 } from "@roll-and-call/database/games";
-import { isRoundOpen, roundAttendanceDeadline } from "@roll-and-call/database/games/model";
+import {
+  isRoundOpen,
+  roundAttendanceDeadline,
+  wasOnRoundRoster,
+} from "@roll-and-call/database/games/model";
 import { Callout, HStack, Text, VStack } from "@roll-and-call/ui";
 import { notFound, redirect } from "next/navigation";
 
@@ -47,8 +51,14 @@ export async function RoundAttendanceView({
   }
 
   const missed = new Set(attendance.filter((row) => !row.attended).map((row) => row.userId));
-  const { confirmed } = splitRoster(game.participants);
-  const attendees: Attendee[] = confirmed.map((participant) => ({
+  // 확정한 회차는 그날 남긴 출석 기록이, 열려 있는 회차는 지금 확정 참여자 중 그 회차 명단에 든 사람이 목록이다.
+  const recorded = new Set(attendance.map((row) => row.userId));
+  const listed = round.attendanceConfirmedAt
+    ? game.participants.filter((participant) => recorded.has(participant.userId))
+    : splitRoster(game.participants).confirmed.filter((participant) =>
+        wasOnRoundRoster({ participant, round }),
+      );
+  const attendees: Attendee[] = listed.map((participant) => ({
     ...toAttendee({ participant, removed: false }),
     absent: missed.has(participant.userId),
     staffCancelled: false,

@@ -32,6 +32,7 @@ export async function getGameParticipants({
             absenceCancelledAt: true,
             absenceAddedAt: true,
             lateJoined: true,
+            lateJoinedAt: true,
             leftReason: true,
           },
           where: (participant, { eq }) => eq(participant.serverId, serverId),

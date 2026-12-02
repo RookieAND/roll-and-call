@@ -4,6 +4,7 @@ import { db } from "#db/client";
 import { ATTENDANCE_EDIT_HOURS } from "#db/modules/games/model/attendance-deadline";
 import { PARTICIPANT_STATUS } from "#db/modules/games/model/participant-status";
 import { roundAttendanceDeadline } from "#db/modules/games/model/round-attendance-deadline";
+import { wasOnRoundRoster } from "#db/modules/games/model/was-on-round-roster";
 import { lockGame } from "#db/modules/games/queries/lock-game";
 import { gameRounds, games, participants, roundAttendances } from "#db/schema";
 
@@ -66,7 +67,7 @@ export async function autoConfirmRoundAttendance(
         .set({ attendanceConfirmedAt: at, status: "finished" })
         .where(eq(gameRounds.id, round.id));
       const roster = await transaction
-        .select({ userId: participants.userId })
+        .select({ userId: participants.userId, lateJoinedAt: participants.lateJoinedAt })
         .from(participants)
         .where(
           and(
@@ -74,11 +75,12 @@ export async function autoConfirmRoundAttendance(
             eq(participants.status, PARTICIPANT_STATUS.confirmed),
           ),
         );
-      if (roster.length > 0) {
+      const onRoster = roster.filter((participant) => wasOnRoundRoster({ participant, round }));
+      if (onRoster.length > 0) {
         await transaction
           .insert(roundAttendances)
           .values(
-            roster.map(({ userId }) => ({
+            onRoster.map(({ userId }) => ({
               serverId: candidate.serverId,
               roundId: round.id,
               gameId: candidate.gameId,

@@ -995,6 +995,13 @@
       "when": 1799900300012,
       "tag": "0147_cron_every_minute",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1799900300013,
+      "tag": "0148_participant_late_joined_at",
+      "breakpoints": true
     }
   ]
 }
