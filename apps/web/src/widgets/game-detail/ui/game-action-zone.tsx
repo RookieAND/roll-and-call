@@ -18,6 +18,7 @@ import { EndedParticipantActions } from "./ended-participant-actions";
 import { GmLiveActions } from "./gm-live-actions";
 import { GmUpcomingActions } from "./gm-upcoming-actions";
 import { JoinableActions } from "./joinable-actions";
+import { LeftActions } from "./left-actions";
 import { LotteryAppliedActions } from "./lottery-applied-actions";
 import { SanctionedActions } from "./sanctioned-actions";
 import { ScheduledActions } from "./scheduled-actions";
@@ -55,6 +56,8 @@ export function GameActionZone({ game, view, rounds }: GameActionZoneProps) {
       return <GmUpcomingActions game={game} calendar={view.calendar} />;
     case GAME_ACTION_VIEW.absent:
       return <AbsentActions />;
+    case GAME_ACTION_VIEW.left:
+      return <LeftActions />;
     case GAME_ACTION_VIEW.endedParticipant:
       return <EndedParticipantActions gameId={game.id} {...view} />;
     case GAME_ACTION_VIEW.endedOther:

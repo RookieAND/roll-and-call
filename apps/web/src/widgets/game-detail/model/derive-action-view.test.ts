@@ -40,6 +40,7 @@ const outsider: ActionContext["viewer"] = {
   status: null,
   absent: false,
   absenceCancelledAt: null,
+  leftReason: null,
   waitlistRank: null,
 };
 const confirmed = { ...outsider, status: PARTICIPANT_STATUS.confirmed };
@@ -190,6 +191,12 @@ describe("deriveActionView", () => {
     const live = { ...firstCome, confirmedAt: at(-1) };
     const removed = { ...outsider, status: PARTICIPANT_STATUS.removed };
     expect(view({ game: live, viewer: removed })).toEqual({ kind: GAME_ACTION_VIEW.absent });
+    expect(view({ game: live, viewer: { ...removed, leftReason: "removed" } }).kind).toBe(
+      GAME_ACTION_VIEW.absent,
+    );
+    expect(view({ game: live, viewer: { ...removed, leftReason: "mutual" } })).toEqual({
+      kind: GAME_ACTION_VIEW.left,
+    });
     const ended = { ...firstCome, confirmedAt: at(-5) };
     expect(view({ game: ended, viewer: { ...confirmed, absent: true } })).toEqual({
       kind: GAME_ACTION_VIEW.absent,

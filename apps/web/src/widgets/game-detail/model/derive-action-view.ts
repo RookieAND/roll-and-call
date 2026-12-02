@@ -8,7 +8,7 @@ import { gmActionView } from "./gm-action-view";
 import { outsiderActionView } from "./outsider-action-view";
 import { waitingActionView } from "./waiting-action-view";
 
-// 순서가 곧 우선순위: 취소됨 > GM > 불참 기록 > 확정자 > 대기·신청자 > 참여 기록 없음.
+// 순서가 곧 우선순위: 취소됨 > GM > 합의·서버 이탈 > 불참 기록 > 확정자 > 대기·신청자 > 참여 기록 없음.
 // 내 참여 상태 칩은 두지 않고 내 상태는 이 안내 문장으로만 보인다(D280).
 export function deriveActionView(context: ActionContext): GameActionView {
   const { game, viewer } = context;
@@ -21,6 +21,11 @@ export function deriveActionView(context: ActionContext): GameActionView {
     };
   }
   if (viewer.isGm) return gmActionView(context);
+
+  const leftWithoutPenalty =
+    viewer.status === PARTICIPANT_STATUS.removed &&
+    (viewer.leftReason === "mutual" || viewer.leftReason === "server_left");
+  if (leftWithoutPenalty) return { kind: GAME_ACTION_VIEW.left };
 
   const absent =
     viewer.status === PARTICIPANT_STATUS.removed ||

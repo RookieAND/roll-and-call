@@ -10,6 +10,7 @@ export function confirmedRowNote({
   isCoordinate: boolean;
   started: boolean;
 }): { text?: string; foreground: "muted" | "hint" | "warning" } {
+  if (member.mutualLeft) return { foreground: "hint" };
   if (member.removed) return { text: "내보냄", foreground: "hint" };
   if (!isCoordinate) return { foreground: "muted" };
   if (started) return { text: member.hasAvailability ? "제출함" : "미제출", foreground: "hint" };

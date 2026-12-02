@@ -11,6 +11,7 @@ export const GAME_ACTION_VIEW = {
   gmLive: "gmLive",
   gmUpcoming: "gmUpcoming",
   absent: "absent",
+  left: "left",
   endedParticipant: "endedParticipant",
   endedOther: "endedOther",
   lotteryApplied: "lotteryApplied",
@@ -55,6 +56,7 @@ export interface ActionViewer {
   status: ParticipantStatus | null;
   absent: boolean;
   absenceCancelledAt: Date | null;
+  leftReason: string | null;
   waitlistRank: number | null;
 }
 
@@ -110,6 +112,7 @@ export type GameActionView =
     }
   | { kind: typeof GAME_ACTION_VIEW.gmUpcoming; calendar: boolean }
   | { kind: typeof GAME_ACTION_VIEW.absent }
+  | { kind: typeof GAME_ACTION_VIEW.left }
   | {
       kind: typeof GAME_ACTION_VIEW.endedParticipant;
       endedOn: Date;

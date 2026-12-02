@@ -107,6 +107,7 @@ export function GameDetail({
       status: viewerParticipant?.status ?? null,
       absent: viewerParticipant?.absent ?? false,
       absenceCancelledAt: viewerParticipant?.absenceCancelledAt ?? null,
+      leftReason: viewerParticipant?.leftReason ?? null,
       waitlistRank: viewerParticipant?.waitlistRank ?? null,
     },
     confirmedCount: confirmed.length,

@@ -39,6 +39,7 @@ function trialParticipant({
     waitlistedAt: null,
     absent: false,
     absenceCancelledAt: null,
+    leftReason: null,
   };
 }
 

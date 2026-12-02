@@ -19,6 +19,7 @@ export async function findGameDetail({ serverId, gameId }: { serverId: string; g
           waitlistedAt: true,
           absent: true,
           absenceCancelledAt: true,
+          leftReason: true,
         },
         where: (participant, { eq }) => eq(participant.serverId, serverId),
         with: {
