@@ -1,4 +1,4 @@
-import type { GameDetailData } from "@roll-and-call/database/games";
+import type { GameDetailData, GameRoundRow } from "@roll-and-call/database/games";
 import { isNil } from "es-toolkit";
 
 import {
@@ -36,12 +36,16 @@ export type ManageSummary = {
 export function manageSummary({
   game,
   responses,
+  rounds,
   now = new Date(),
 }: {
   game: GameDetailData;
   responses: number;
+  // 다회차의 games.confirmedAt은 비어 있을 수 있어 1회차 일시를 대신 쓴다.
+  rounds?: readonly GameRoundRow[];
   now?: Date;
 }): ManageSummary {
+  const timed = rounds ? { ...game, confirmedAt: rounds[0]?.startAt ?? null } : game;
   const { confirmed, waiting } = splitRoster(game.participants);
   const seats: ManageStat = {
     label: "확정 인원",
@@ -78,7 +82,7 @@ export function manageSummary({
     };
   }
 
-  if (isNil(game.confirmedAt)) {
+  if (isNil(timed.confirmedAt)) {
     const overdue = isDeadlinePassed(game.endDate, now);
     return {
       stage: overdue ? MANAGE_STAGE.overdue : MANAGE_STAGE.coordinating,
@@ -94,25 +98,25 @@ export function manageSummary({
     };
   }
 
-  const start = toKst(game.confirmedAt);
+  const start = toKst(timed.confirmedAt);
   const schedule: ManageStat = {
     label: "세션 일시",
     value: `${start.format("M월 D일 (dd)").replaceAll(" ", NO_BREAK_SPACE)} ${start.format("HH:mm")}`,
     wrap: true,
   };
 
-  if (isSessionInProgress(game, now)) {
+  if (isSessionInProgress(timed, now)) {
     return {
       stage: MANAGE_STAGE.inProgress,
       stats: [
         schedule,
         seats,
-        { label: "예정 종료", value: toKst(plannedEndAt(game)!).format("HH:mm") },
+        { label: "예정 종료", value: toKst(plannedEndAt(timed)!).format("HH:mm") },
       ],
     };
   }
 
-  if (isSessionEnded(game, now)) {
+  if (isSessionEnded(timed, now)) {
     const roster = attendanceRoster(game.participants);
     const attended = game.attendanceConfirmedAt
       ? roster.filter(
