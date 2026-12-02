@@ -17,6 +17,7 @@ import {
   type SessionCardBase,
   type SessionContext,
 } from "./session-card-model";
+import { viewerLeftOf } from "./viewer-left-of";
 
 export function toPastSessionCard({
   game,
@@ -54,8 +55,10 @@ export function toPastSessionCard({
       ? confirmAttendanceTodo({ game, now: context.now ?? new Date() })
       : null;
 
+  // 회차마다 후기 자격이 달라 중간에 빠진 사람의 카드에는 후기 입구를 두지 않는다.
+  const left = player ? viewerLeftOf({ game, context }) : null;
   const review =
-    player && finished && !absent && !waitlistRank
+    player && finished && !absent && !waitlistRank && !left
       ? reviewNote({ game, context })
       : { caption: null, action: null, scheduleNote: null };
   const hostAction = context.readOnly
@@ -65,7 +68,7 @@ export function toPastSessionCard({
   return {
     ...base,
     chip: SESSION_CHIP.ended,
-    badge: ending.badge,
+    badge: left === "left" ? "하차" : ending.badge,
     badgeColor: absent ? "danger" : "gray",
     titleDanger: absent,
     schedule: ending.schedule,

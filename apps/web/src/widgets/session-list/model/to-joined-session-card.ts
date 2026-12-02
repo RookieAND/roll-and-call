@@ -14,6 +14,13 @@ import {
   type SessionCardBase,
   type SessionContext,
 } from "./session-card-model";
+import { viewerLeftOf } from "./viewer-left-of";
+
+const JOINED_BADGE = {
+  none: { badge: "확정", badgeColor: "success" },
+  left: { badge: "하차", badgeColor: "gray" },
+  kicked: { badge: "불참", badgeColor: "danger" },
+} as const;
 
 export function toJoinedSessionCard({
   game,
@@ -80,11 +87,12 @@ export function toJoinedSessionCard({
   }
 
   if (timeSet) {
+    const left = viewerLeftOf({ game, context });
     return {
       ...common,
       chip: SESSION_CHIP.confirmed,
-      badge: "확정",
-      badgeColor: "success",
+      ...JOINED_BADGE[left ?? "none"],
+      titleDanger: left === "kicked",
       schedule: joinParts(sessionWhen!, sessionAgo),
       scheduleTone: SESSION_TONE.strong,
       scheduleIcon: SESSION_ICON.calendar,
