@@ -28,7 +28,9 @@ export function toPastSessionCard({
   context: SessionContext;
 }): SessionCardBase {
   const { base, state, viewerAbsent } = facts;
-  const finished = state === SESSION_STATE.finished && game.confirmedAt;
+  // 다회차의 confirmedAt은 비어 있을 수 있어 구인이 마쳐진 날로 대신한다.
+  const happenedAt = game.confirmedAt ?? (game.roundCount > 1 ? game.finishedAt : null);
+  const finished = state === SESSION_STATE.finished && happenedAt;
   const player = base.role === SESSION_ROLE.player;
   const waitlistRank = player
     ? (splitRoster(game.participants).waiting.find(
@@ -36,9 +38,9 @@ export function toPastSessionCard({
       )?.waitlistRank ?? null)
     : null;
   // 남의 세션 기록에서는 불참·내보냄도 다른 끝난 세션처럼 보인다(R13).
-  const absent = player && !context.readOnly && viewerAbsent && Boolean(game.confirmedAt);
+  const absent = player && !context.readOnly && viewerAbsent && Boolean(happenedAt);
 
-  const when = game.confirmedAt ? formatMonthDayTime(game.confirmedAt) : null;
+  const when = happenedAt ? formatMonthDayTime(happenedAt) : null;
   const ending = pastEnding({
     waitlistRank,
     absent,
@@ -78,6 +80,6 @@ export function toPastSessionCard({
     todo: attendanceTodo,
     waitingCount: facts.waitingCount,
     // 부호를 뒤집어 최근에 끝난 것부터 온다.
-    sortKey: -new Date(game.confirmedAt ?? game.endDate).getTime(),
+    sortKey: -new Date(happenedAt ?? game.endDate).getTime(),
   };
 }

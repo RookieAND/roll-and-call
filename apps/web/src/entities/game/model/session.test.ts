@@ -69,4 +69,26 @@ describe("deriveSessionState", () => {
       ),
     ).toBe(SESSION_STATE.finished);
   });
+
+  describe("다회차", () => {
+    const multi = { ...coordinating, roundCount: 3, finishedAt: null, endDate: fromNow(-24) };
+
+    it("confirmedAt이 비어도 finishedAt이 있으면 끝났다", () => {
+      expect(deriveSessionState({ ...multi, finishedAt: fromNow(-1) }, NOW)).toBe(
+        SESSION_STATE.finished,
+      );
+    });
+
+    it("모집이 끝나 진행 중인 일시 지정형은 무산이 아니라 확정이다", () => {
+      expect(deriveSessionState({ ...multi, scheduleMode: SCHEDULE_MODE.fixed }, NOW)).toBe(
+        SESSION_STATE.confirmed,
+      );
+    });
+
+    it("확정자가 없으면 무산이다", () => {
+      expect(
+        deriveSessionState({ ...multi, scheduleMode: SCHEDULE_MODE.fixed, confirmedCount: 0 }, NOW),
+      ).toBe(SESSION_STATE.closed);
+    });
+  });
 });
