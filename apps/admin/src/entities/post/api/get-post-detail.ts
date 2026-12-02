@@ -1,9 +1,9 @@
 import "server-only";
 import { REVIEW_WRITE_DAYS } from "@roll-and-call/database/games/model";
-import { countGmGameAuditRows } from "@roll-and-call/database/moderation";
+import { countGmGameAuditRows, getAdminGameContent } from "@roll-and-call/database/moderation";
 import { recentNoShowCountsByUser } from "@roll-and-call/database/moderation/model";
 
-import { PAGE_SIZE } from "@/shared/lib";
+import { PAGE_SIZE, plainText } from "@/shared/lib";
 import { getCurrentServer, loadAdminData, type Snapshot } from "@/shared/server";
 
 import { postStatusOf } from "../model/post-status-of";
@@ -31,11 +31,13 @@ export async function getPostDetail({ id, filter, pageSize = PAGE_SIZE }: GetPos
   if (!session) return null;
   const now = Date.now();
   const gm = userOf(db, session.gmId);
+  const serverId = (await getCurrentServer()).id;
   const receivedActionCount = await countGmGameAuditRows({
-    serverId: (await getCurrentServer()).id,
+    serverId,
     gmId: gm.id,
     actions: RECEIVED_POST_ACTIONS,
   });
+  const content = await getAdminGameContent({ serverId, id });
   const nicknames = new Map(db.users.map((user) => [user.id, user.nickname]));
   const listIds = selectPostRows({
     rows: db.sessions.map((candidate) => toPostRow({ nicknames, session: candidate })),
@@ -74,10 +76,14 @@ export async function getPostDetail({ id, filter, pageSize = PAGE_SIZE }: GetPos
     aiImage: session.aiImage ?? false,
     kindLabel: session.kindLabel ?? "세션",
     playTypeLabel: session.playTypeLabel ?? "보이스",
-    synopsis: session.synopsis,
-    notices: session.notices ?? [],
-    imageUrls: session.imageUrls ?? [],
-    thumbnailUrl: session.thumbnailUrl,
+    synopsis: content?.synopsis ? plainText(content.synopsis) : undefined,
+    notices: content?.notice
+      ? plainText(content.notice)
+          .split("\n")
+          .filter((line) => line.trim())
+      : [],
+    imageUrls: content?.images ?? [],
+    thumbnailUrl: content?.thumbnailUrl ?? undefined,
     hidden: session.hidden,
     editedSinceHiddenAt: session.editedSinceHiddenAt,
     cancelled: session.cancelled ?? false,

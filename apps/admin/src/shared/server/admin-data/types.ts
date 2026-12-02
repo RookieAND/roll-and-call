@@ -1,31 +1,13 @@
 import type { RulebookKind } from "@roll-and-call/database";
-import type {
-  AuditAction,
-  AuditActorKind,
-  AuditState,
-} from "@roll-and-call/database/audit";
+import type { AuditAction, AuditActorKind, AuditState } from "@roll-and-call/database/audit";
 import type { ReviewAuthorRole } from "@roll-and-call/database/games/model";
 import type { HomebrewRuleScope } from "@roll-and-call/database/homebrew/model";
-import type {
-  Sanction,
-  PhotoKey,
-  ShotKey,
-  StaffRole,
-} from "@roll-and-call/database/moderation";
+import type { Sanction, ShotKey, StaffRole } from "@roll-and-call/database/moderation";
 
 import type { MembershipStatus, PostStatus } from "@/shared/lib";
 
-export type {
-  Actor,
-  AuditChange,
-  AuditState,
-} from "@roll-and-call/database/audit";
-export type {
-  PhotoKey,
-  Sanction,
-  ShotKey,
-  StaffRole,
-} from "@roll-and-call/database/moderation";
+export type { Actor, AuditChange, AuditState } from "@roll-and-call/database/audit";
+export type { PhotoKey, Sanction, ShotKey, StaffRole } from "@roll-and-call/database/moderation";
 
 export interface Staff {
   userId: string;
@@ -87,11 +69,11 @@ export interface Certification {
 export type CertStatus = "pending" | "approved" | "rejected" | "withdrawn";
 
 export interface PreviousRejection {
+  id: string;
   rejectedAt: Date;
   tags: string[];
   requests: string[];
   flaggedShots: ShotKey[];
-  photoUrls: Partial<Record<PhotoKey, string>>;
 }
 
 export type CertFormat = "physical" | "ebook";
@@ -109,12 +91,9 @@ export interface CertApplication {
   rejectReason?: string;
   appliedAt: Date;
   memo: string;
-  photoUrls: Partial<Record<PhotoKey, string>>;
   replacedShots: ShotKey[];
   purchase: {
     seller: string | null;
-    captureUrl: string | null;
-    receiptUrl: string | null;
     orderNumber: string | null;
     orderDate: string | null;
   };
@@ -196,10 +175,6 @@ export interface Session {
   requireRulebookCert?: boolean;
   // 신청글을 쓴 사람. 본문은 스냅숏에 없고 [신청글 보기]를 누를 때 읽는다.
   applicationNoteUserIds?: Set<string>;
-  synopsis?: string;
-  notices?: string[];
-  imageUrls?: string[];
-  thumbnailUrl?: string;
   attendanceConfirmedAt?: Date;
   attendanceFirstConfirmedAt?: Date;
   attendanceAutoConfirmed?: boolean;
@@ -208,11 +183,7 @@ export interface Session {
   isPrivate?: boolean;
   cancelled?: boolean;
   // 운영진 취소를 막는 이유(cancelBlockReason). 없으면 null.
-  cancelBlock?:
-    | "already_cancelled"
-    | "session_started"
-    | "session_ended"
-    | null;
+  cancelBlock?: "already_cancelled" | "session_started" | "session_ended" | null;
   sessionStarted?: boolean;
   // 운영진이 취소하면 game_cancelled 알림을 받는 사람(gameCancelledRecipients, GM 포함).
   staffCancelRecipientIds?: string[];

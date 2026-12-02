@@ -31,12 +31,9 @@ export function buildCertApplications({
       rejectReason: row.rejectReason ?? undefined,
       appliedAt: row.createdAt,
       memo: row.memo,
-      photoUrls: row.photoUrls,
       replacedShots: row.replacedShots,
       purchase: {
         seller: row.seller,
-        captureUrl: row.purchaseCaptureUrl,
-        receiptUrl: row.receiptUrl,
         orderNumber: row.orderNumber,
         orderDate: row.orderDate,
       },
@@ -44,11 +41,11 @@ export function buildCertApplications({
       previousRejections: (rejectedBy[rejectedKey(row)] ?? [])
         .filter((earlier) => earlier.createdAt < row.createdAt)
         .map((earlier) => ({
+          id: earlier.id,
           rejectedAt: earlier.processedAt ?? earlier.createdAt,
           tags: earlier.rejectTag ? [earlier.rejectTag] : [],
           requests: earlier.rejectReason ? [earlier.rejectReason] : [],
           flaggedShots: earlier.flaggedShots,
-          photoUrls: earlier.photoUrls,
         })),
       quiz: quiz
         ? { question: quiz.question, answer: row.quizAnswer ?? "", page: quiz.page }
