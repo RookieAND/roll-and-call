@@ -41,6 +41,8 @@ export const DISCORD_REVIEW_REFUSAL_MESSAGE: Record<DiscordReviewRefusal, string
   [DISCORD_REVIEW_REFUSAL.alreadyWritten]: "이미 후기를 작성했습니다.",
   [DISCORD_REVIEW_REFUSAL.absent]:
     "불참으로 처리된 세션입니다.\n불참한 세션은 후기를 쓸 수 없습니다.",
+  [DISCORD_REVIEW_REFUSAL.notInRound]:
+    "이 회차에 참여하지 않았습니다.\n참석한 회차의 후기만 쓸 수 있습니다.",
   [DISCORD_REVIEW_REFUSAL.suspended]: "활동 정지 기간입니다.\n정지가 끝나면 후기를 쓸 수 있습니다.",
   [DISCORD_REVIEW_REFUSAL.editPeriodOver]: "수정 기간이 지났습니다.\n이제 삭제만 할 수 있습니다.",
   [DISCORD_REVIEW_REFUSAL.unavailable]:

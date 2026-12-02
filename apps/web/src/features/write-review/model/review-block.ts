@@ -4,6 +4,7 @@ export const REVIEW_BLOCK = {
   attendancePending: "attendance-pending",
   alreadyWritten: "already-written",
   absent: "absent",
+  notInRound: "not-in-round",
   editPeriodOver: "edit-period-over",
   unavailable: "unavailable",
   suspended: "suspended",
@@ -44,6 +45,12 @@ export const REVIEW_BLOCK_DIALOG: Record<
   [REVIEW_BLOCK.absent]: {
     title: "불참으로 바뀐 세션입니다",
     description: "불참한 세션은 쓸 수 없습니다.",
+    confirmLabel: "확인",
+    toMyReviews: false,
+  },
+  [REVIEW_BLOCK.notInRound]: {
+    title: "이 회차에 참여하지 않았습니다",
+    description: "참석한 회차의 후기만 쓸 수 있습니다.",
     confirmLabel: "확인",
     toMyReviews: false,
   },

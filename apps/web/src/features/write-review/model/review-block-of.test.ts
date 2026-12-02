@@ -110,6 +110,40 @@ describe("reviewBlockOf", () => {
   });
 });
 
+describe("reviewBlockOf 다회차 회차 자격", () => {
+  const removed = { status: PARTICIPANT_STATUS.removed, absent: false, absenceCancelledAt: null };
+
+  it("하차했어도 참석한 회차는 쓸 수 있다", () => {
+    const attended = { ...target, participant: removed, roundEligible: true } as ReviewDraftTarget;
+    expect(reviewBlockOf(attended, NOW)).toBeNull();
+  });
+
+  it("참석하지 않은 회차는 이 회차에 참여하지 않았다고 알린다", () => {
+    const missed = { ...target, participant: removed, roundEligible: false } as ReviewDraftTarget;
+    expect(reviewBlockOf(missed, NOW)).toBe(REVIEW_BLOCK.notInRound);
+  });
+});
+
+describe("reviewBlockOf 다회차 이미 쓴 후기", () => {
+  it("나중에 회차 자격이 없어져도 쓴 후기는 고칠 수 있다", () => {
+    const written = {
+      ...target,
+      roundEligible: false,
+      review: { createdAt: new Date(NOW.getTime() - DAY), hiddenAt: null, removedAt: null },
+    } as ReviewDraftTarget;
+    expect(reviewBlockOf(written, NOW)).toBeNull();
+  });
+
+  it("자격 판정이 없는 대기자는 그대로 막는다", () => {
+    const waiting = {
+      ...target,
+      participant: { status: PARTICIPANT_STATUS.waiting, absent: false, absenceCancelledAt: null },
+      roundEligible: null,
+    } as ReviewDraftTarget;
+    expect(reviewBlockOf(waiting, NOW)).toBe(REVIEW_BLOCK.unavailable);
+  });
+});
+
 describe("reviewBlockOf GM", () => {
   const gm = { ...target, participant: null, isGm: true } as ReviewDraftTarget;
 
