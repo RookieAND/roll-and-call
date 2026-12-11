@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { RULEBOOK_KIND_GROUP } from "@/entities/rulebook";
+
 import {
+  REQUEST_KIND_CARDS,
   duplicateRequestErrors,
   newRequestDraft,
   rulebookRequestsSchema,
@@ -34,5 +37,18 @@ describe("일괄 룰북 요청 입력", () => {
         items: Array.from({ length: 21 }, (_, index) => ({ ...item, clientId: String(index) })),
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("룰북 종류 표시명", () => {
+  it("요청 카드 제목은 룰북 종류 묶음 이름과 같고 플레이어북은 붙여 쓴다", () => {
+    for (const card of REQUEST_KIND_CARDS) {
+      if (card.value in RULEBOOK_KIND_GROUP) {
+        expect(card.title).toBe(
+          RULEBOOK_KIND_GROUP[card.value as keyof typeof RULEBOOK_KIND_GROUP],
+        );
+      }
+    }
+    expect(RULEBOOK_KIND_GROUP.handbook).toBe("플레이어북");
   });
 });

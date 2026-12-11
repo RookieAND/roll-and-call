@@ -30,7 +30,7 @@ describe("supplementOptions", () => {
       book("정인기", { state: CERT_STATE.pending }),
       book("인비전", { state: CERT_STATE.certified }),
       book("무료 책", { certRequired: false }),
-      book("핸드북", { kind: "handbook", state: CERT_STATE.certified }),
+      book("플레이어북", { kind: "handbook", state: CERT_STATE.certified }),
     ];
     const [set] = editionSets(rulebooks);
     expect(supplementOptions(set!, { enforced: true })).toEqual([

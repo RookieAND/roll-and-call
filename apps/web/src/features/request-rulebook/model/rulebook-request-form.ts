@@ -22,7 +22,7 @@ export const REQUEST_KIND_CARDS = [
   },
   {
     value: "handbook",
-    title: "플레이어 책",
+    title: "플레이어북",
     description: "인증해도 GM 자격은 생기지 않는 플레이어용 책입니다",
   },
 ] as const;
