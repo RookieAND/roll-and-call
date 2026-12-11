@@ -19,9 +19,15 @@ const base: RulebookDescription = {
 
 describe("rulebookChanges", () => {
   it("다른 이름만 바뀌면 그 칸만 남긴다", () => {
-    expect(
-      rulebookChanges(base, { ...base, aliases: ["둘이서 수사 구판"] }),
-    ).toEqual([{ field: "다른 이름", added: ["둘이서 수사 구판"] }]);
+    expect(rulebookChanges(base, { ...base, aliases: ["둘이서 수사 구판"] })).toEqual([
+      { field: "다른 이름", added: ["둘이서 수사 구판"] },
+    ]);
+  });
+
+  it("종류가 플레이어북으로 바뀌면 사용자 표기로 남긴다", () => {
+    expect(rulebookChanges(base, { ...base, kind: "handbook" })).toEqual([
+      { field: "종류", before: "기본 룰북", after: "플레이어북" },
+    ]);
   });
 
   it("기본 룰북 조건이 바뀌면 한 권만 인증·모두 인증으로 남긴다", () => {
@@ -43,11 +49,7 @@ describe("rulebookChanges", () => {
       certRequired: false,
       categoryAlias: "둘수",
     });
-    expect(changes.map((change) => change.field)).toEqual([
-      "판본",
-      "분류 약어",
-      "인증",
-    ]);
+    expect(changes.map((change) => change.field)).toEqual(["판본", "분류 약어", "인증"]);
     expect(changes[2]).toEqual({
       field: "인증",
       before: "인증 필요",

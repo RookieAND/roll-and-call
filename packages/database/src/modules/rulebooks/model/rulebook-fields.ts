@@ -9,7 +9,7 @@ export interface RulebookFields {
   categoryAlias: string | null;
   kind: RulebookKind;
   supersedesId: string | null;
-  // 기본 룰북이 포함하는 서플리먼트. 서플리먼트·핸드북이면 비운다.
+  // 기본 룰북이 포함하는 서플리먼트. 서플리먼트·플레이어북이면 비운다.
   includedSupplementIds: string[];
   aliases: string[];
   certRequired: boolean;

@@ -36,7 +36,7 @@ describe("missingCores", () => {
 });
 
 describe("groupByCategory", () => {
-  it("판본은 새것부터, 안에서는 기본 → 서플리먼트 → 핸드북", () => {
+  it("판본은 새것부터, 안에서는 기본 → 서플리먼트 → 플레이어북", () => {
     const [category] = groupByCategory([
       book("h", { edition: "7판", kind: "handbook" }),
       book("6", { edition: "6판" }),

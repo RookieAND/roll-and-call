@@ -37,7 +37,7 @@ export async function toRulebookValues({
     .select({ id: rulebookCategories.id })
     .from(rulebookCategories)
     .where(and(eq(rulebookCategories.serverId, serverId), eq(rulebookCategories.name, category)));
-  if (!categoryRow) throw new Error("서플리먼트와 핸드북은 기존 카테고리에만 넣을 수 있습니다");
+  if (!categoryRow) throw new Error("서플리먼트와 플레이어북은 기존 카테고리에만 넣을 수 있습니다");
   if (fields.kind !== "core" || !supersedesId || supersedesId === selfId) {
     return { ...rest, serverId, categoryId: categoryRow.id, supersedesId: null };
   }
