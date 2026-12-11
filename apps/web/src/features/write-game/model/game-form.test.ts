@@ -95,15 +95,25 @@ describe("gameFormSchema", () => {
     expect(firstError({ ...base, rangeEnd: "2026-09-11" })).toBe("rangeEnd");
   });
 
-  it("모집 마감은 조율 첫 시간대보다 앞서야 한다", () => {
+  it("모집 마감은 조율 마지막 날 시간대보다 앞서야 한다", () => {
     const window = { windowStartHour: "21", windowEndHour: "0", rangeEnd: "2026-09-12" };
     expect(firstError({ ...base, ...window, endDate: "2026-09-12T21:00" })).toBe("endDate");
     expect(firstError({ ...base, ...window, endDate: "2026-09-12T20:59" })).toBeNull();
     const issue = gameFormSchema.safeParse({ ...base, ...window, endDate: "2026-09-12T21:00" })
       .error?.issues[0];
     expect(issue?.message).toBe(
-      "모집 마감이 조율 시작 시각보다 늦습니다.\n마감을 9월 12일 21:00 이전으로 바꿔야 합니다.",
+      "모집 마감이 조율 마지막 날 시작 시각보다 늦습니다.\n마감을 9월 12일 21:00 이전으로 바꿔야 합니다.",
     );
+  });
+
+  it("오늘 시간대가 이미 지났어도 다음 날 시간대 전 마감이면 통과한다", () => {
+    const window = { windowStartHour: "15", windowEndHour: "18", rangeStart: "2026-09-12" };
+    expect(
+      firstError({ ...base, ...window, rangeEnd: "2026-09-14", endDate: "2026-09-12T16:00" }),
+    ).toBeNull();
+    expect(
+      firstError({ ...base, ...window, rangeEnd: "2026-09-12", endDate: "2026-09-12T16:00" }),
+    ).toBe("endDate");
   });
 
   it("조율 시간대는 시작과 끝이 달라야 하고 자정을 넘길 수 있다", () => {
