@@ -20,7 +20,7 @@ import {
 } from "@/shared/ui";
 
 import { scrollToField } from "../lib/scroll-to-field";
-import type { GameFormLayoutProps } from "../model/game-form-layout";
+import { type GameFormLayoutProps, isSessionLocked } from "../model/game-form-layout";
 import { FORM_SECTION, SECTION_FIELDS, type SectionKey } from "../model/game-form-steps";
 import { laterRoundsMismatchMessage } from "../model/later-rounds-mismatch";
 import { multiRoundSummary } from "../model/multi-round-summary";
@@ -171,7 +171,7 @@ export function GameFormWizard({
             form={form}
             modeLocked={locked}
             endDateLocked={edit?.drawn ?? false}
-            sessionLocked={!!edit}
+            sessionLocked={isSessionLocked(edit)}
             multiRoundEdit={edit?.isMultiRound ?? false}
             gameId={edit?.gameId}
             inProgress={inProgress}

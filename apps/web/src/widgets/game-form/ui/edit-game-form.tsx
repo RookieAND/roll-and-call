@@ -38,6 +38,7 @@ export function EditGameForm({ serverId, game, rulebooks, adultOnlyEnabled }: Ed
         confirmedCount,
         drawn: !isNull(game.drawnAt),
         minPlayers: game.minPlayers,
+        scheduleMode: game.scheduleMode,
         status: deriveGameStatus({
           maxPlayers: game.maxPlayers,
           endDate: game.endDate,
