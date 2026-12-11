@@ -17,6 +17,7 @@ const edit: GameEditContext = {
   confirmedCount: 0,
   drawn: false,
   minPlayers: 4,
+  scheduleMode: "fixed",
   status: "recruiting",
 };
 
