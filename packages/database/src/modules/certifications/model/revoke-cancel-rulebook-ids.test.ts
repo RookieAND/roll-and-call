@@ -26,7 +26,7 @@ describe("revokeCancelRulebookIds", () => {
     ]);
   });
 
-  it("서플리먼트·플레이어 책은 구인 자격과 무관해 비어 있다", () => {
+  it("서플리먼트·플레이어북은 구인 자격과 무관해 비어 있다", () => {
     expect(revokeCancelRulebookIds({ rulebook: rulebooks[2]!, rulebooks })).toEqual([]);
     expect(revokeCancelRulebookIds({ rulebook: rulebooks[3]!, rulebooks })).toEqual([]);
   });
