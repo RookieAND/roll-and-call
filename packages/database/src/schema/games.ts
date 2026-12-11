@@ -105,7 +105,7 @@ export const games = pgTable(
     playMinutes: integer("play_minutes"),
     // 플레이 시간의 최소(분). 화면 표기에만 쓴다. 최대와 같으면 범위가 아닌 하나로 보인다.
     playMinutesMin: integer("play_minutes_min"),
-    // 신청 전에 알아야 할 것들. 각각 최대 5개이고 순서를 그대로 보여준다.
+    // 신청 전에 알아야 할 것들. 장르 10개·트리거 20개·플랫폼 5개까지이고 순서를 그대로 보여준다.
     genres: text("genres").array().notNull().default([]),
     triggers: text("triggers").array().notNull().default([]),
     platforms: text("platforms").array().notNull().default([]),
@@ -272,7 +272,7 @@ export const games = pgTable(
     check("games_range_order", sql`${table.rangeEnd} >= ${table.rangeStart}`),
     check(
       "games_tag_limits",
-      sql`cardinality(${table.genres}) <= 5 and cardinality(${table.triggers}) <= 15 and cardinality(${table.platforms}) <= 5`,
+      sql`cardinality(${table.genres}) <= 10 and cardinality(${table.triggers}) <= 20 and cardinality(${table.platforms}) <= 5`,
     ),
     check("games_cancel_reason_length", sql`char_length(${table.cancelReason}) <= 200`),
     check("games_supplements_limit", sql`jsonb_array_length(${table.supplements}) <= 10`),
