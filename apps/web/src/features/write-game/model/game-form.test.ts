@@ -146,8 +146,11 @@ describe("gameFormSchema", () => {
     expect(firstError({ ...base, playMinutesMin: 300, playMinutes: 180 })).toBe("playMinutes");
   });
 
-  it("장르는 5개까지다", () => {
-    expect(firstError({ ...base, genres: ["1", "2", "3", "4", "5", "6"] })).toBe("genres");
+  it("장르는 10개, 트리거는 20개까지다", () => {
+    const tags = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1));
+    expect(firstError({ ...base, genres: tags(10), triggers: tags(20) })).toBeNull();
+    expect(firstError({ ...base, genres: tags(11) })).toBe("genres");
+    expect(firstError({ ...base, triggers: tags(21) })).toBe("triggers");
   });
 });
 
