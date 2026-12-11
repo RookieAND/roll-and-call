@@ -203,7 +203,8 @@ export const gameFormSchema = z
         path: ["confirmedAt"],
       });
     }
-    // 문자열은 로컬 ISO라 사전순 비교가 곧 시간순이다. 마감은 세션 시작·조율 첫 시간대보다 앞서야 한다.
+    // 문자열은 로컬 ISO라 사전순 비교가 곧 시간순이다. 마감은 세션 시작·조율 마지막 날 시간대보다 앞서야 한다.
+    // 첫날 시간대 기준이면 그 시각이 이미 지난 오늘 시작 조율은 지금 이후인 마감을 고를 수 없다.
     // 두 줄 문구는 제출 버튼 위 안내가 줄마다 나눠 그린다.
     if (
       !isPrivate &&
@@ -221,14 +222,14 @@ export const gameFormSchema = z
     if (
       !isPrivate &&
       values.scheduleMode === SCHEDULE_MODE.coordinate &&
-      values.rangeStart &&
+      values.rangeEnd &&
       isWindowHour(windowStartHour)
     ) {
-      const firstSlot = `${values.rangeStart}T${windowStartHour.padStart(2, "0")}:00`;
-      if (values.endDate >= firstSlot) {
+      const lastDaySlot = `${values.rangeEnd}T${windowStartHour.padStart(2, "0")}:00`;
+      if (values.endDate >= lastDaySlot) {
         context.addIssue({
           code: "custom",
-          message: `모집 마감이 조율 시작 시각보다 늦습니다.\n마감을 ${monthDayLabel(firstSlot)} ${firstSlot.slice(11)} 이전으로 바꿔야 합니다.`,
+          message: `모집 마감이 조율 마지막 날 시작 시각보다 늦습니다.\n마감을 ${monthDayLabel(lastDaySlot)} ${lastDaySlot.slice(11)} 이전으로 바꿔야 합니다.`,
           path: ["endDate"],
         });
       }
