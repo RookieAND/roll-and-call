@@ -15,6 +15,7 @@ export function buildCountingSessions({ tables }: ShapeContext): CountingSession
   const attendanceOf = groupBy(tables.roundAttendanceRows, (row) => row.gameId);
   return tables.gameRows.map((game) => ({
     id: game.id,
+    gmId: game.gmId,
     memberIds: (confirmedOf[game.id] ?? []).map((row) => row.userId),
     roundCount: game.roundCount,
     confirmedRounds: confirmedRoundsOf({

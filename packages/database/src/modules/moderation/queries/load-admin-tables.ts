@@ -85,6 +85,7 @@ export const ADMIN_TABLE_LOADERS = {
         gameId: roundAttendances.gameId,
         roundId: roundAttendances.roundId,
         userId: roundAttendances.userId,
+        startsAt: gameRounds.startAt,
         endsAt:
           sql<Date | null>`coalesce(${gameRounds.endedAt}, ${gameRounds.plannedEndAt})`.mapWith(
             gameRounds.startAt,

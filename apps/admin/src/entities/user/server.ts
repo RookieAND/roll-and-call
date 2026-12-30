@@ -2,4 +2,5 @@
 export { getMemberOngoing, type MemberOngoingRow } from "./api/get-member-ongoing";
 export { getUserDetail, type UserDetail } from "./api/get-user-detail";
 export { getUserNickname } from "./api/get-user-nickname";
+export { listParticipation } from "./api/list-participation";
 export { listUsers } from "./api/list-users";

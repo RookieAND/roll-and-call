@@ -151,7 +151,7 @@ export interface Session {
   timeFixed?: boolean;
   memberIds: string[];
   roundCount?: number;
-  confirmedRounds?: { endsAt: Date | null; attendeeIds: string[] }[];
+  confirmedRounds?: { startsAt?: Date | null; endsAt: Date | null; attendeeIds: string[] }[];
   finishedAt?: Date | null;
   capacity: number;
   closed: boolean;
@@ -258,13 +258,14 @@ export interface StaffMemo {
 // 참여 세션·불참 수를 셀 때만 쓰는 가벼운 모양. Session·NoShow도 이 모양을 만족한다.
 export interface CountingSession {
   id: string;
+  gmId: string;
   memberIds: string[];
   startsAt: Date;
   endsAt?: Date | null;
   cancelled?: boolean;
   hidden?: unknown;
   roundCount?: number;
-  confirmedRounds?: { endsAt: Date | null; attendeeIds: string[] }[];
+  confirmedRounds?: { startsAt?: Date | null; endsAt: Date | null; attendeeIds: string[] }[];
 }
 
 // 일시가 있는 다회차 구인의 회차. endsAt은 마친 시각(없으면 예정 종료)이다.

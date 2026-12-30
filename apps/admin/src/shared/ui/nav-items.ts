@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarCheck,
   ChartColumn,
   Dices,
   Flag,
@@ -16,6 +17,7 @@ import { DiscordIcon } from "./discord-icon";
 export const NAV_ITEMS = [
   { key: "home", label: "홈", href: "/", icon: House },
   { key: "users", label: "유저", href: "/users", icon: User },
+  { key: "participation", label: "참여 현황", href: "/participation", icon: CalendarCheck },
   { key: "posts", label: "구인", href: "/posts", icon: Dices },
   { key: "reviews", label: "후기", href: "/reviews", icon: MessageSquare },
   { key: "cert", label: "룰북 인증", href: "/cert", icon: ShieldCheck },

@@ -3,6 +3,7 @@ import { groupBy } from "es-toolkit";
 interface AttendanceRow {
   roundId: string;
   userId: string;
+  startsAt: Date | null;
   endsAt: Date | null;
 }
 
@@ -13,9 +14,10 @@ export function confirmedRoundsOf({
 }: {
   roundCount: number;
   rows: readonly AttendanceRow[];
-}): { endsAt: Date | null; attendeeIds: string[] }[] | undefined {
+}): { startsAt?: Date | null; endsAt: Date | null; attendeeIds: string[] }[] | undefined {
   if (roundCount <= 1) return undefined;
   return Object.values(groupBy(rows, (row) => row.roundId)).map((round) => ({
+    startsAt: round[0]!.startsAt,
     endsAt: round[0]!.endsAt,
     attendeeIds: round.map((row) => row.userId),
   }));
