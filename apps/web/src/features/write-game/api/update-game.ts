@@ -18,6 +18,7 @@ import { after } from "next/server";
 import {
   checksWaitingSchedule,
   GAME_VISIBILITY,
+  isSessionStarted,
   PARTICIPANT_STATUS,
   SCHEDULE_MODE,
 } from "@/entities/game";
@@ -40,6 +41,7 @@ import { hasThumbnailChanged } from "../model/has-thumbnail-changed";
 import { invalidInputResult } from "../model/invalid-input-result";
 import { manualSupplementNames } from "../model/manual-supplement-names";
 import { reopensMinPlayersJudgement } from "../model/reopens-min-players-judgement";
+import { scenarioFormatError } from "../model/scenario-format-error";
 import { sessionTimeChanged } from "../model/session-time-change";
 import { toGameColumns } from "../model/to-game-columns";
 import { toPrivateColumns } from "../model/to-private-columns";
@@ -91,6 +93,15 @@ export async function updateGame(id: string, input: GameFormValues): Promise<Act
       }),
     );
     const set = game.rulebookId ? ruleSetOf({ myRulebooks, rulebookId: game.rulebookId }) : null;
+    // 진행 중인 다회차는 장르를 고칠 수 없으므로 형식이 없던 구인도 그대로 저장한다.
+    const formatError = isSessionStarted(game)
+      ? null
+      : scenarioFormatError({
+          categoryName: set?.categoryName,
+          kind: columns.kind,
+          genres: columns.genres,
+        });
+    if (formatError) return { error: formatError, field: "genres" };
     const supplementCheck = checkSupplements({
       supplements: values.supplements,
       set,

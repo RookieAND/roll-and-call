@@ -32,6 +32,7 @@ import { invalidInputResult } from "../model/invalid-input-result";
 import { manualSupplementNames } from "../model/manual-supplement-names";
 import { multiRoundSpans } from "../model/multi-round-spans";
 import { pastScheduleError } from "../model/past-schedule-error";
+import { scenarioFormatError } from "../model/scenario-format-error";
 import { toGameColumns } from "../model/to-game-columns";
 import { toPrivateColumns } from "../model/to-private-columns";
 
@@ -81,6 +82,12 @@ export async function createGame(input: GameFormValues): Promise<ActionResult> {
       field: "rule",
     };
   }
+  const formatError = scenarioFormatError({
+    categoryName: set.categoryName,
+    kind: columns.kind,
+    genres: columns.genres,
+  });
+  if (formatError) return { error: formatError, field: "genres" };
   const supplementCheck = checkSupplements({
     supplements: parsed.data.supplements,
     set,

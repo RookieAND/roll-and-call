@@ -75,7 +75,7 @@ export const GAME_FORM_STEPS = [
   },
   {
     title: "참여 전 안내",
-    description: "신청하기 전에 알아야 할 내용입니다. 모두 선택입니다.",
+    description: "신청하기 전에 알아야 할 내용입니다.",
     sections: [FORM_SECTION.preflight],
   },
   {

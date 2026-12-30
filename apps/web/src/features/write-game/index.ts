@@ -16,4 +16,8 @@ export {
   type PreConfirmedPlayer,
   type SupplementValue,
 } from "./model/game-form";
+export { requiresScenarioFormat } from "./model/requires-scenario-format";
+export { scenarioFormatError } from "./model/scenario-format-error";
+export { toggleScenarioGenre } from "./model/toggle-scenario-genre";
+export { withFreeGenres } from "./model/with-free-genres";
 export { manualSupplementError } from "./model/manual-supplement-error";

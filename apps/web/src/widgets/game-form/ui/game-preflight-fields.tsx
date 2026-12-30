@@ -10,12 +10,14 @@ import {
   GAME_NOTICE_MAX,
   GAME_TAGS_MAX,
   GAME_TAG_MAX_LENGTH,
+  requiresScenarioFormat,
   type GameFormValues,
 } from "@/features/write-game";
 import { richTextLength } from "@/shared/lib";
 import { TagInput } from "@/shared/ui";
 
 import { AdultOnlyField } from "./adult-only-field";
+import { CocGenreField } from "./coc-genre-field";
 import { InProgressLock } from "./in-progress-lock";
 import { ParticipationConditionField } from "./participation-condition-field";
 import { PlayTypeField } from "./play-type-field";
@@ -33,7 +35,7 @@ const AI_IMAGE = { off: "off", on: "on" } as const;
 
 const TAG_SUGGESTIONS: Record<GameTagKey, string[]> = {
   [GAME_TAG.genres]: ["미스터리", "호러", "판타지", "추리"],
-  [GAME_TAG.triggers]: ["폐쇄 공간", "유혈", "CoC스러운 모든 것", "정신적 충격"],
+  [GAME_TAG.triggers]: ["CoC스러운 모든 것", "PVP", "폐쇄 공간", "유혈", "정신적 충격"],
   [GAME_TAG.platforms]: ["디스코드", "구글 스프레드시트", "코코포리아", "Roll20", "FVTT"],
 };
 
@@ -60,17 +62,33 @@ export function GamePreflightFields({
   const notice = watch("notice") ?? "";
   const noticeLength = richTextLength(notice);
   const aiImage = watch("aiImage");
-  const isBriefing = watch("kind") === GAME_KIND.briefing;
+  const kind = watch("kind");
+  const isBriefing = kind === GAME_KIND.briefing;
   // 인증 없이 열 수 있는 룰에는 룰북 인증 조건을 걸 수 없다.
   const ruleSet = rulebooks
     ? ruleSetOf({ myRulebooks: rulebooks, rulebookId: watch("rulebookId") })
     : null;
+  const needsFormat = requiresScenarioFormat({ categoryName: ruleSet?.categoryName, kind });
 
   return (
     <>
       <InProgressLock locked={inProgress}>
         {GAME_TAG_KEYS.map((key) => {
           const tags = watch(key);
+          if (key === GAME_TAG.genres && needsFormat) {
+            return (
+              <CocGenreField
+                key={key}
+                value={tags}
+                placeholder={TAG_PLACEHOLDER[key]}
+                suggestions={TAG_SUGGESTIONS[key]}
+                error={errors[key]?.message}
+                onChange={(next) =>
+                  setValue(key, next, { shouldDirty: true, shouldValidate: !!errors[key] })
+                }
+              />
+            );
+          }
           return (
             <Field.Root
               key={key}

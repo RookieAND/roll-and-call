@@ -95,7 +95,7 @@ export function GameForm({
   const isDesignatedMulti = isMultiDefault && !isCoordinatedDefault;
 
   const form = useForm<GameFormValues>({
-    resolver: gameFormResolver({ rulebooks, edit }),
+    resolver: gameFormResolver({ rulebooks, supplementRulebooks, edit }),
     defaultValues: {
       title: defaultGame?.title ?? "",
       kind: defaultGame?.kind ?? GAME_KIND.session,

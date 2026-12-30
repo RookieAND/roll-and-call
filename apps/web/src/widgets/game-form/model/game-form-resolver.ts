@@ -3,7 +3,7 @@ import { omit } from "es-toolkit";
 import type { Resolver } from "react-hook-form";
 
 import { RULE_GATE, ruleGate, ruleSetOf, type MyRulebooks } from "@/entities/rulebook";
-import { gameFormSchema, type GameFormValues } from "@/features/write-game";
+import { gameFormSchema, scenarioFormatError, type GameFormValues } from "@/features/write-game";
 
 import { editMinPlayersErrors } from "./edit-min-players-errors";
 import type { GameEditContext } from "./game-form-layout";
@@ -12,9 +12,12 @@ export const BLOCKED_RULE_MESSAGE = "이 룰은 인증을 받아야 구인을 �
 
 export function gameFormResolver({
   rulebooks,
+  supplementRulebooks,
   edit,
 }: {
   rulebooks: MyRulebooks | undefined;
+  // 수정은 룰을 바꿀 수 없어 rulebooks가 없다. 저장된 룰의 분류는 여기서 찾는다.
+  supplementRulebooks: MyRulebooks | undefined;
   edit: GameEditContext | undefined;
 }): Resolver<GameFormValues> {
   const schema = zodResolver(gameFormSchema);
@@ -23,12 +26,23 @@ export function gameFormResolver({
     const set = rulebooks && ruleSetOf({ myRulebooks: rulebooks, rulebookId: values.rulebookId });
     const blocked = set && ruleGate({ set, myRulebooks: rulebooks }).type === RULE_GATE.blocked;
     const editErrors = edit ? editMinPlayersErrors({ values, edit }) : {};
-    if (!blocked && Object.keys(editErrors).length === 0) return result;
+    const books = rulebooks ?? supplementRulebooks;
+    const formatError = edit?.inProgress
+      ? null
+      : scenarioFormatError({
+          categoryName: books
+            ? ruleSetOf({ myRulebooks: books, rulebookId: values.rulebookId })?.categoryName
+            : undefined,
+          kind: values.kind,
+          genres: values.genres,
+        });
+    if (!blocked && !formatError && Object.keys(editErrors).length === 0) return result;
     return {
       values: {},
       errors: {
         ...(editErrors.maxPlayers ? omit(result.errors, ["minPlayers"]) : result.errors),
         ...editErrors,
+        ...(formatError ? { genres: { type: "scenarioFormat", message: formatError } } : {}),
         ...(blocked ? { rule: { type: "blocked", message: BLOCKED_RULE_MESSAGE } } : {}),
       },
     };

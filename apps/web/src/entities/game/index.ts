@@ -11,6 +11,14 @@ export { canDrawLottery, DIE_FACES, SELECTION_APPLICANT_LIMIT } from "./model/lo
 export { RECRUIT_METHOD, RECRUIT_METHODS, type RecruitMethod } from "./model/recruit-method";
 export { GAME_TAG, GAME_TAG_KEYS, gameTagLabel, type GameTagKey } from "./model/game-tag";
 export {
+  HIDDEN_SCENARIO,
+  SCENARIO_GENRE_DESCRIPTION,
+  SCENARIO_GENRES,
+  type ScenarioGenre,
+} from "./model/scenario-genre";
+export { isScenarioFormat } from "./model/is-scenario-format";
+export { isScenarioGenre } from "./model/is-scenario-genre";
+export {
   gameStatusLabel,
   GAME_STATUS,
   deriveGameStatus,
