@@ -35,16 +35,14 @@ export function CocGenreField({
   return (
     <>
       <Field.Root
-        label="장르"
+        label="시나리오 유형"
         required
         error={error}
         description={
-          picked.length === 0
-            ? "진행 방식을 하나 고릅니다. 은닉은 함께 고를 수 있습니다."
-            : undefined
+          picked.length === 0 ? "하나를 고릅니다. 은닉은 함께 고를 수 있습니다." : undefined
         }
       >
-        <HStack id="genres" role="group" aria-label="장르" gap="075" wrap>
+        <HStack id="genres" role="group" aria-label="시나리오 유형" gap="075" wrap>
           {SCENARIO_GENRES.map((genre) => {
             const selected = value.includes(genre);
             return (
@@ -77,7 +75,7 @@ export function CocGenreField({
       </Field.Root>
 
       <Field.Root
-        label="장르 직접 추가"
+        label="장르"
         htmlFor="free-genres"
         counter={`${free.length} / ${FREE_GENRES_MAX}`}
       >
