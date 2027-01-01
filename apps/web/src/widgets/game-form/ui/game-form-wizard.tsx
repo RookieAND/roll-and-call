@@ -88,7 +88,9 @@ export function GameFormWizard({
     if (isLastStep) return;
     const fields = steps[step]!.sections.flatMap((section) => [...SECTION_FIELDS[section]]);
     if (!(await trigger(fields))) {
-      setTimeout(() => scrollToField(fields[0]!), 0);
+      // 룰별 칸처럼 화면에 없을 수 있는 칸은 건너뛴다.
+      const first = fields.find((field) => document.getElementById(field));
+      if (first) setTimeout(() => scrollToField(first), 0);
       return;
     }
     setStep(step + 1);

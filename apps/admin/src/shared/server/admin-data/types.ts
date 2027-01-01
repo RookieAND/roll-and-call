@@ -162,6 +162,8 @@ export interface Session {
   recruitMethod?: string;
   recruitDeadline?: Date;
   playTime?: string;
+  // 룰마다 따로 받는 값. 이름으로 바꾼 것이다(describeRuleOptions).
+  ruleOptions?: { label: string; values: string[] }[];
   genres?: string[];
   triggers?: string[];
   platforms?: string[];

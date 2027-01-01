@@ -32,6 +32,7 @@ const game: LockedGame = {
   playType: PLAY_TYPE.voice,
   playMinutesMin: 180,
   playMinutes: 180,
+  ruleOptions: {},
   genres: [],
   triggers: [],
   platforms: [],
@@ -58,6 +59,7 @@ const form: GameFormValues = {
   minPlayers: "",
   recruitMethod: RECRUIT_METHOD.firstCome,
   scheduleMode: SCHEDULE_MODE.fixed,
+  ruleOptions: {},
   genres: [],
   triggers: [],
   platforms: [],
@@ -262,6 +264,7 @@ describe("editBlockReason", () => {
         { playMinutesMin: 120 },
         { aiImage: true },
         { genres: ["호러"] },
+        { ruleOptions: { coc_scenario_type: ["closed"] } },
         { endDate: "2026-09-12T20:00" },
       ];
       for (const values of changes) {

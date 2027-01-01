@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import type { CoreMode } from "../modules/rulebooks/model/core-modes";
+import type { RuleKey } from "../modules/rulebooks/model/rule-key";
 import { RULEBOOK_KINDS } from "../modules/rulebooks/model/rulebook-kinds";
 import { profiles } from "./profiles";
 import { serverId } from "./server-id";
@@ -48,6 +49,8 @@ export const rulebookCategories = pgTable(
     miniRule: boolean("mini_rule").notNull().default(false),
     // 같은 판본의 기본 룰북을 모두 열어야 하는지(all), 한 권만 열어도 되는지(any).
     coreMode: text("core_mode").$type<CoreMode>().notNull().default("all"),
+    // 구인에서 이 룰만 따로 받는 칸(RULE_FIELDS)을 찾는 열쇠. 받는 칸이 없으면 null이다. 마이그레이션으로만 채운다.
+    ruleKey: text("rule_key").$type<RuleKey>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

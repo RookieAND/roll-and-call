@@ -26,6 +26,7 @@ const CARRIED_COLUMNS = [
   "playType",
   "title",
   "synopsis",
+  "ruleOptions",
   "genres",
   "triggers",
   "platforms",

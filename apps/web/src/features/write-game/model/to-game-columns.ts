@@ -42,6 +42,7 @@ export function toGameColumns(values: GameFormValues) {
     images: values.images,
     playMinutesMin: values.playMinutesMin,
     playMinutes: values.playMinutes ?? values.playMinutesMin,
+    ruleOptions: values.ruleOptions,
     genres: values.genres,
     triggers: values.triggers,
     platforms: values.platforms,

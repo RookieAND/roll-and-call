@@ -30,6 +30,7 @@ export const SECTION_FIELDS = {
     "synopsis",
   ],
   [FORM_SECTION.preflight]: [
+    "ruleOptions",
     GAME_TAG.genres,
     GAME_TAG.triggers,
     GAME_TAG.platforms,

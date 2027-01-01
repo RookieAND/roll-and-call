@@ -105,6 +105,7 @@ export function GameForm({
       rulebookId: defaultGame?.rulebookId ?? initialSet?.cores[0]?.id ?? "",
       supplements: defaultGame?.supplements ?? [],
       synopsis: defaultGame?.synopsis ?? "",
+      ruleOptions: defaultGame?.ruleOptions ?? {},
       genres: defaultGame?.genres ?? [],
       triggers: defaultGame?.triggers ?? [],
       platforms: defaultGame?.platforms ?? [],

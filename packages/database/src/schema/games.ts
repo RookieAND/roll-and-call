@@ -35,6 +35,9 @@ export interface GameSupplement {
   rulebookId: string | null;
 }
 
+// 룰마다 따로 받는 값. 칸 키(RULE_FIELDS의 key)마다 고른 값들을 담는다.
+export type RuleOptions = Record<string, string[]>;
+
 export const scheduleMode = pgEnum("schedule_mode", ["fixed", "coordinate"]);
 
 // first_come은 정원까지 신청 순서대로 확정하고, lottery는 정원과 무관하게 받아 마감 때 1d100 추첨으로 확정 인원을 정한다.
@@ -105,6 +108,8 @@ export const games = pgTable(
     playMinutes: integer("play_minutes"),
     // 플레이 시간의 최소(분). 화면 표기에만 쓴다. 최대와 같으면 범위가 아닌 하나로 보인다.
     playMinutesMin: integer("play_minutes_min"),
+    // 룰마다 따로 받는 값(CoC의 시나리오 유형 등). 받는 칸이 없는 룰은 빈 객체다.
+    ruleOptions: jsonb("rule_options").$type<RuleOptions>().notNull().default({}),
     // 신청 전에 알아야 할 것들. 각각 최대 5개이고 순서를 그대로 보여준다.
     genres: text("genres").array().notNull().default([]),
     triggers: text("triggers").array().notNull().default([]),

@@ -14,7 +14,8 @@ const game = {
   endDate: new Date("2026-10-05T01:00:00Z"),
   synopsis: null,
   notice: null,
-  genres: ["클로즈드", "조사"],
+  ruleOptions: { coc_scenario_type: ["closed", "hidden"] },
+  genres: ["조사"],
   platforms: ["보이스"],
   triggers: ["유혈", "사망"],
   playMinutesMin: 240,
@@ -37,7 +38,9 @@ it("항목을 한 줄씩 적고 취소면 맨 위에 알린다", () => {
   expect(content).toContain("### ⚠️ 트리거\n||`유혈`|| ||`사망`||");
   expect(content).toContain("- **플레이 시간** 4시간");
   expect(content).toContain("- **AI 이미지** `사용 안 함`");
-  expect(content).toContain("- **진행 방식** 보이스");
+  expect(content).toContain(
+    "- **진행 방식** 보이스\n- **시나리오 유형** `클로즈드` `은닉`\n- **장르** `조사`",
+  );
   expect(content).not.toContain("서플리먼트");
   expect(followUps).toEqual([]);
 });

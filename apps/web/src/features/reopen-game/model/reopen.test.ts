@@ -70,6 +70,7 @@ const original = {
   playType: "voice",
   title: "안개 속의 저택",
   synopsis: "{}",
+  ruleOptions: { coc_scenario_type: ["closed"] },
   genres: ["호러"],
   triggers: [],
   platforms: ["디스코드"],

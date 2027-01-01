@@ -2,6 +2,7 @@ import type { Game } from "@roll-and-call/database";
 import {
   cancelBlockReason,
   compareWaitlistOrder,
+  describeRuleOptions,
   formatPlayRange,
   gameCancelledRecipients,
   isAutoConfirmedAttendance,
@@ -68,6 +69,7 @@ export function buildSessions({
       recruitMethod: RECRUIT_METHOD_LABEL[game.recruitMethod],
       recruitDeadline: game.endDate,
       playTime: formatPlayRange(game.playMinutesMin, game.playMinutes) ?? undefined,
+      ruleOptions: describeRuleOptions(game.ruleOptions),
       genres: game.genres,
       triggers: game.triggers,
       platforms: game.platforms,

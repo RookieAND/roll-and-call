@@ -45,6 +45,7 @@ export async function getRulebookRecords({
       categoryId: rulebooks.categoryId,
       categoryName: rulebookCategories.name,
       coreMode: rulebookCategories.coreMode,
+      ruleKey: rulebookCategories.ruleKey,
       homebrew: sql<HomebrewOwnership | null>`case
         when ${homebrewRules.rulebookId} is null then null
         when ${homebrewRules.makerId} = ${userId} then 'mine'

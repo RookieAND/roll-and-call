@@ -1,4 +1,5 @@
 import type { GameDetailData } from "@roll-and-call/database/games";
+import { describeRuleOptions } from "@roll-and-call/database/games/model";
 import { VStack } from "@roll-and-call/ui";
 
 import { GAME_TAG, gameTagLabel } from "@/entities/game";
@@ -22,6 +23,9 @@ interface GamePreflightSectionProps {
 export function GamePreflightSection({ game, adultOnlyEnabled }: GamePreflightSectionProps) {
   return (
     <VStack gap="175">
+      {describeRuleOptions(game.ruleOptions).map(({ label, values }) => (
+        <GameTagBlock key={label} label={label} tags={values} tone="neutral" />
+      ))}
       {game.genres.length > 0 && (
         <GameTagBlock label={gameTagLabel[GAME_TAG.genres]} tags={game.genres} tone="neutral" />
       )}

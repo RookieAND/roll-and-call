@@ -70,6 +70,7 @@ export async function getPostDetail({ id, filter, pageSize = PAGE_SIZE }: GetPos
     capacity: session.capacity,
     recruitDeadline: session.recruitDeadline,
     playTime: session.playTime,
+    ruleOptions: session.ruleOptions ?? [],
     genres: session.genres ?? [],
     triggers: session.triggers ?? [],
     platforms: session.platforms ?? [],

@@ -24,6 +24,7 @@ const BOOKS: MyRulebook[] = Array.from({ length: 16 }, (_, index) => {
     categoryId: `category-${Math.floor(index / 4)}`,
     categoryName,
     coreMode: "all" as const,
+    ruleKey: null,
     supersedesId: null,
     includedInId: null,
     homebrew: null,

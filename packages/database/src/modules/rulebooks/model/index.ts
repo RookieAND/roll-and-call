@@ -10,3 +10,4 @@ export {
   rulebookRequestKey,
 } from "./rulebook-request-key";
 export { CORE_MODE, CORE_MODES, type CoreMode } from "./core-modes";
+export { RULE_KEY, type RuleKey } from "./rule-key";

@@ -85,6 +85,8 @@ export const gameFormSchema = z
         `시놉시스는 ${GAME_SYNOPSIS_MAX}자까지 쓸 수 있습니다.`,
       )
       .optional(),
+    // 룰마다 따로 받는 값. 필수 여부와 쓸 수 있는 값은 고른 룰을 알아야 하므로 폼 리졸버와 서버 액션에서 본다.
+    ruleOptions: z.record(z.string(), z.array(z.string().max(40)).max(20)),
     genres: tagList("장르", GAME_TAGS_MAX.genres),
     triggers: tagList("트리거", GAME_TAGS_MAX.triggers),
     platforms: tagList("사용 플랫폼", GAME_TAGS_MAX.platforms),

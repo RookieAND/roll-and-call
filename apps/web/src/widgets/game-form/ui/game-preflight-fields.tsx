@@ -1,5 +1,6 @@
 "use client";
 
+import { ruleFieldsOf } from "@roll-and-call/database/games/model";
 import { RichTextEditor } from "@roll-and-call/tiptap";
 import { Field, SegmentedControl } from "@roll-and-call/ui";
 import type { UseFormReturn } from "react-hook-form";
@@ -10,17 +11,16 @@ import {
   GAME_NOTICE_MAX,
   GAME_TAGS_MAX,
   GAME_TAG_MAX_LENGTH,
-  requiresScenarioFormat,
   type GameFormValues,
 } from "@/features/write-game";
 import { richTextLength } from "@/shared/lib";
 import { TagInput } from "@/shared/ui";
 
 import { AdultOnlyField } from "./adult-only-field";
-import { CocGenreField } from "./coc-genre-field";
 import { InProgressLock } from "./in-progress-lock";
 import { ParticipationConditionField } from "./participation-condition-field";
 import { PlayTypeField } from "./play-type-field";
+import { RuleOptionFields } from "./rule-option-fields";
 
 const TAG_PLACEHOLDER: Record<GameTagKey, string> = {
   [GAME_TAG.genres]: "예: 호러, 미스터리",
@@ -68,27 +68,14 @@ export function GamePreflightFields({
   const ruleSet = rulebooks
     ? ruleSetOf({ myRulebooks: rulebooks, rulebookId: watch("rulebookId") })
     : null;
-  const needsFormat = requiresScenarioFormat({ categoryName: ruleSet?.categoryName, kind });
+  const ruleFields = ruleFieldsOf({ ruleKey: ruleSet?.ruleKey, kind });
 
   return (
     <>
       <InProgressLock locked={inProgress}>
+        {ruleFields.length > 0 && <RuleOptionFields form={form} fields={ruleFields} />}
         {GAME_TAG_KEYS.map((key) => {
           const tags = watch(key);
-          if (key === GAME_TAG.genres && needsFormat) {
-            return (
-              <CocGenreField
-                key={key}
-                value={tags}
-                placeholder={TAG_PLACEHOLDER[key]}
-                suggestions={TAG_SUGGESTIONS[key]}
-                error={errors[key]?.message}
-                onChange={(next) =>
-                  setValue(key, next, { shouldDirty: true, shouldValidate: !!errors[key] })
-                }
-              />
-            );
-          }
           return (
             <Field.Root
               key={key}

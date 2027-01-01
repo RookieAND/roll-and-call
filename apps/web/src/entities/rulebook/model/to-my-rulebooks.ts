@@ -1,5 +1,5 @@
 import type { CertApplication } from "@roll-and-call/database";
-import type { CoreMode } from "@roll-and-call/database/rulebooks/model";
+import type { CoreMode, RuleKey } from "@roll-and-call/database/rulebooks/model";
 import type {
   HomebrewOwnership,
   RulebookRecords,
@@ -25,6 +25,8 @@ export interface MyRulebook {
   categoryName: string;
   // 분류의 기본 룰북 조건. any면 같은 판본의 기본 룰북 한 권만 열어도 세트가 열린다.
   coreMode: CoreMode;
+  // 이 룰만 따로 받는 구인 칸을 찾는 열쇠. 없으면 null.
+  ruleKey: RuleKey | null;
   supersedesId: string | null;
   includedInId: string | null;
   // 자작 룰이면 내가 만든 룰(mine)인지 다른 사람의 룰(shared)인지. 사용 범위는 알 수 없다.

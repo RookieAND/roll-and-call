@@ -23,6 +23,7 @@ export type LockedGame = Pick<
   | "playType"
   | "playMinutesMin"
   | "playMinutes"
+  | "ruleOptions"
   | "genres"
   | "triggers"
   | "platforms"

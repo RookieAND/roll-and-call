@@ -6,6 +6,7 @@ export type {
   GameListRow,
   GameRound,
   GameSupplement,
+  RuleOptions,
   NewGame,
   Participant,
   NewParticipant,

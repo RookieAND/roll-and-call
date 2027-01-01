@@ -89,6 +89,7 @@ export function buildTrialGame({
     images: [],
     playMinutesMin: 210,
     playMinutes: 210,
+    ruleOptions: {},
     genres: ["호러", "미스터리"],
     triggers: [],
     platforms: ["디스코드"],

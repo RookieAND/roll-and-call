@@ -61,6 +61,7 @@ function rulebook(latestApplication: CertApplication): MyRulebook {
     categoryId: "c",
     categoryName: "룰",
     coreMode: "all",
+    ruleKey: null,
     supersedesId: null,
     includedInId: null,
     homebrew: null,

@@ -24,6 +24,7 @@ const base = {
   minPlayers: "",
   recruitMethod: RECRUIT_METHOD.firstCome,
   scheduleMode: SCHEDULE_MODE.fixed,
+  ruleOptions: {},
   genres: [] as string[],
   triggers: [] as string[],
   platforms: [] as string[],

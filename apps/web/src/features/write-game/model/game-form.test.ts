@@ -16,6 +16,7 @@ const base = {
   minPlayers: "",
   recruitMethod: RECRUIT_METHOD.firstCome,
   scheduleMode: SCHEDULE_MODE.coordinate,
+  ruleOptions: {},
   genres: ["호러"],
   triggers: [] as string[],
   platforms: [] as string[],

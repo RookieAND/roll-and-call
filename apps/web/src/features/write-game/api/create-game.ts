@@ -3,7 +3,12 @@
 import { isFeatureEnabled } from "@roll-and-call/app-kit/feature-flags";
 import { getRulebookRecords } from "@roll-and-call/database/certifications";
 import { createGameWithRoster } from "@roll-and-call/database/games";
-import { buildNewRounds } from "@roll-and-call/database/games/model";
+import {
+  buildNewRounds,
+  cleanRuleOptions,
+  ruleFieldsOf,
+  ruleOptionsError,
+} from "@roll-and-call/database/games/model";
 import { listSanctionedUserIds, findActiveSanction } from "@roll-and-call/database/moderation";
 import { createNotifications } from "@roll-and-call/database/notifications";
 import { NOTIFICATION_KIND } from "@roll-and-call/database/notifications/model";
@@ -32,7 +37,6 @@ import { invalidInputResult } from "../model/invalid-input-result";
 import { manualSupplementNames } from "../model/manual-supplement-names";
 import { multiRoundSpans } from "../model/multi-round-spans";
 import { pastScheduleError } from "../model/past-schedule-error";
-import { scenarioFormatError } from "../model/scenario-format-error";
 import { toGameColumns } from "../model/to-game-columns";
 import { toPrivateColumns } from "../model/to-private-columns";
 
@@ -82,12 +86,10 @@ export async function createGame(input: GameFormValues): Promise<ActionResult> {
       field: "rule",
     };
   }
-  const formatError = scenarioFormatError({
-    categoryName: set.categoryName,
-    kind: columns.kind,
-    genres: columns.genres,
-  });
-  if (formatError) return { error: formatError, field: "genres" };
+  const ruleFields = ruleFieldsOf({ ruleKey: set.ruleKey, kind: columns.kind });
+  const ruleOptions = cleanRuleOptions(ruleFields, columns.ruleOptions);
+  const ruleError = ruleOptionsError(ruleFields, ruleOptions);
+  if (ruleError) return { error: ruleError, field: "ruleOptions" };
   const supplementCheck = checkSupplements({
     supplements: parsed.data.supplements,
     set,
@@ -156,6 +158,7 @@ export async function createGame(input: GameFormValues): Promise<ActionResult> {
         adultOnly: columns.adultOnly && server.adultOnlyEnabled,
         // 인증 없이 열 수 있는 룰에는 인증 조건을 걸 수 없다.
         requireRulebookCert: columns.requireRulebookCert && !set.free,
+        ruleOptions,
         supplements,
         linkLabels,
       },

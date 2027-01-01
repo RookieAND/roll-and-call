@@ -9,6 +9,7 @@ const LOCKED_KEYS = [
   "playType",
   "playMinutesMin",
   "playMinutes",
+  "ruleOptions",
   "genres",
   "triggers",
   "platforms",

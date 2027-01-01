@@ -2,6 +2,7 @@ import { formatDateTime } from "@roll-and-call/app-kit/date";
 import { formatGameSchedule } from "@roll-and-call/app-kit/date";
 import type { Game } from "@roll-and-call/database";
 import {
+  describeRuleOptions,
   formatPlayRange,
   PLAY_TYPE_LABEL,
   RECRUIT_METHOD_LABEL,
@@ -82,6 +83,7 @@ export function recruitPlainText({
       "### 🎯 플레이 정보",
       list([
         item("진행 방식", PLAY_TYPE_LABEL[game.playType]),
+        ...describeRuleOptions(game.ruleOptions).map(({ label, values }) => tagItem(label, values)),
         tagItem("장르", game.genres),
         tagItem("플랫폼", game.platforms),
         tagItem("AI 이미지", [game.aiImage ? "사용" : "사용 안 함"]),

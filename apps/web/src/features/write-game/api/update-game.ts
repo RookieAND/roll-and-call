@@ -7,6 +7,11 @@ import {
   lockGame,
   updateOwnedGame,
 } from "@roll-and-call/database/games";
+import {
+  cleanRuleOptions,
+  ruleFieldsOf,
+  ruleOptionsError,
+} from "@roll-and-call/database/games/model";
 import { createNotifications } from "@roll-and-call/database/notifications";
 import { NOTIFICATION_KIND } from "@roll-and-call/database/notifications/model";
 import { syncGameSupplementRequests } from "@roll-and-call/database/rulebooks";
@@ -41,7 +46,6 @@ import { hasThumbnailChanged } from "../model/has-thumbnail-changed";
 import { invalidInputResult } from "../model/invalid-input-result";
 import { manualSupplementNames } from "../model/manual-supplement-names";
 import { reopensMinPlayersJudgement } from "../model/reopens-min-players-judgement";
-import { scenarioFormatError } from "../model/scenario-format-error";
 import { sessionTimeChanged } from "../model/session-time-change";
 import { toGameColumns } from "../model/to-game-columns";
 import { toPrivateColumns } from "../model/to-private-columns";
@@ -93,15 +97,12 @@ export async function updateGame(id: string, input: GameFormValues): Promise<Act
       }),
     );
     const set = game.rulebookId ? ruleSetOf({ myRulebooks, rulebookId: game.rulebookId }) : null;
-    // 진행 중인 다회차는 장르를 고칠 수 없으므로 형식이 없던 구인도 그대로 저장한다.
-    const formatError = isSessionStarted(game)
-      ? null
-      : scenarioFormatError({
-          categoryName: set?.categoryName,
-          kind: columns.kind,
-          genres: columns.genres,
-        });
-    if (formatError) return { error: formatError, field: "genres" };
+    // 룰을 찾지 못하면(지운 룰북 등) 어떤 칸을 받는지 알 수 없으므로 저장된 값을 그대로 둔다.
+    const ruleFields = set ? ruleFieldsOf({ ruleKey: set.ruleKey, kind: columns.kind }) : [];
+    const ruleOptions = set ? cleanRuleOptions(ruleFields, columns.ruleOptions) : game.ruleOptions;
+    // 진행 중인 다회차는 이 칸을 고칠 수 없으므로 비어 있던 구인도 그대로 저장한다.
+    const ruleError = isSessionStarted(game) ? null : ruleOptionsError(ruleFields, ruleOptions);
+    if (ruleError) return { error: ruleError, field: "ruleOptions" };
     const supplementCheck = checkSupplements({
       supplements: values.supplements,
       set,
@@ -169,6 +170,7 @@ export async function updateGame(id: string, input: GameFormValues): Promise<Act
         // 표기를 꺼 둔 서버에서는 선택이 보이지 않으므로 올릴 때 정한 값을 그대로 둔다.
         adultOnly: server.adultOnlyEnabled ? columns.adultOnly : game.adultOnly,
         requireRulebookCert: columns.requireRulebookCert && !!set && !set.free,
+        ruleOptions,
         supplements: supplementCheck.supplements,
         linkLabels,
         ...(clearsSession ? { confirmedAt: null } : {}),

@@ -18,6 +18,7 @@ export const TRIAL_RULEBOOK: MyRulebook = {
   categoryId: "trial-category",
   categoryName: "CoC",
   coreMode: "all",
+  ruleKey: null,
   supersedesId: null,
   includedInId: null,
   homebrew: null,

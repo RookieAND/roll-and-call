@@ -1002,6 +1002,20 @@
       "when": 1799900300013,
       "tag": "0148_participant_late_joined_at",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1799900300015,
+      "tag": "0149_rule_options",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1799900300016,
+      "tag": "0150_backfill_coc_scenario_type",
+      "breakpoints": true
     }
   ]
 }

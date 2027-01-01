@@ -1,4 +1,4 @@
-import type { CoreMode } from "@roll-and-call/database/rulebooks/model";
+import type { CoreMode, RuleKey } from "@roll-and-call/database/rulebooks/model";
 import { uniq } from "es-toolkit";
 
 import { isOpened } from "./is-opened";
@@ -16,6 +16,7 @@ export interface EditionSet {
   extras: MyRulebook[];
   free: boolean;
   coreMode: CoreMode;
+  ruleKey: RuleKey | null;
   homebrew: MyRulebook["homebrew"];
   opened: boolean;
   earned: boolean;
@@ -62,6 +63,7 @@ export function editionSets(rulebooks: MyRulebook[]): EditionSet[] {
       ),
       free,
       coreMode: first.coreMode,
+      ruleKey: first.ruleKey,
       homebrew: first.homebrew,
       opened,
       earned: opened && cores.some((core) => core.certRequired),
