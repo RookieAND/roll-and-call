@@ -1,4 +1,4 @@
-import { HStack, Text, VStack } from "@roll-and-call/ui";
+import { Text, VStack } from "@roll-and-call/ui";
 
 import type {
   ParticipationFilter,
@@ -22,10 +22,11 @@ import {
   PARTICIPATION_TITLE,
 } from "../model/participation-copy";
 import { PARTICIPATION_SORT_OPTIONS } from "../model/participation-sort-options";
-import { InactiveChip } from "./inactive-chip";
+import { InactiveChips } from "./inactive-chips";
 import { ParticipationListRow } from "./mobile/participation-list-row";
 
 interface ParticipationMobileViewProps {
+  monthKeys: string[];
   rows: ParticipationRow[];
   sort: TableSort<ParticipationSortColumn>;
   query: Record<string, string | undefined>;
@@ -33,6 +34,7 @@ interface ParticipationMobileViewProps {
 }
 
 export function ParticipationMobileView({
+  monthKeys,
   rows,
   sort,
   query,
@@ -44,9 +46,7 @@ export function ParticipationMobileView({
       <AdminHeader title={PARTICIPATION_TITLE} />
       <VStack gap="100" className="border-b border-gray-200 bg-surface px-200 py-150">
         <UrlSearchInput placeholder={PARTICIPATION_SEARCH_PLACEHOLDER} className="w-full" />
-        <HStack>
-          <InactiveChip query={query} filter={filter} />
-        </HStack>
+        <InactiveChips monthKeys={monthKeys} query={query} filter={filter} />
         <Text typography="body4" foreground="hint" className="break-keep text-pretty">
           {PARTICIPATION_NOTE}
         </Text>

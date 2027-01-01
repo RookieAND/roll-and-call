@@ -14,7 +14,7 @@ import {
   PARTICIPATION_TITLE,
 } from "../model/participation-copy";
 import { participationCsv } from "../model/participation-csv";
-import { InactiveChip } from "./inactive-chip";
+import { InactiveChips } from "./inactive-chips";
 import { ParticipationTable } from "./participation-table";
 
 interface ParticipationViewProps {
@@ -52,7 +52,7 @@ export function ParticipationView({
             placeholder={PARTICIPATION_SEARCH_PLACEHOLDER}
             className="w-[240px] shrink-0"
           />
-          <InactiveChip query={query} filter={filter} />
+          <InactiveChips monthKeys={monthKeys} query={query} filter={filter} />
           <Text typography="body4" foreground="hint" truncate className="min-w-0 flex-1">
             {PARTICIPATION_NOTE}
           </Text>

@@ -7,7 +7,8 @@ import type { AdminShapes } from "@/shared/server";
 import { isInactiveRow } from "./is-inactive-row";
 import { matchesUserQuery } from "./matches-user-query";
 import { participationEntries } from "./participation-entries";
-import { PARTICIPATION_FILTER, type ParticipationFilter } from "./participation-filter";
+import type { ParticipationFilter } from "./participation-filter";
+import { participationFilterMonth } from "./participation-filter-month";
 import type { ParticipationRow } from "./participation-row";
 import { PARTICIPATION_SORT_ACCESSORS, type ParticipationSortColumn } from "./participation-sort";
 import { recentMonthKeys } from "./recent-month-keys";
@@ -66,7 +67,7 @@ export function selectParticipation({
     .filter(
       (row) =>
         matchesUserQuery({ row, query }) &&
-        (filter !== PARTICIPATION_FILTER.inactive || isInactiveRow(row)),
+        (!filter || isInactiveRow(row, participationFilterMonth(filter, monthKeys))),
     );
   return {
     monthKeys,

@@ -8,6 +8,7 @@ export {
   PARTICIPATION_FILTER,
   type ParticipationFilter,
 } from "./model/participation-filter";
+export { participationFilterMonth } from "./model/participation-filter-month";
 export { participationMonthLabel } from "./model/participation-month-label";
 export { type MonthParticipation, type ParticipationRow } from "./model/participation-row";
 export {

@@ -5,10 +5,11 @@ import { AdminHeader, LoadingRegion, Panel, SkeletonPager, SkeletonTable } from 
 
 import { participationColumns } from "../model/participation-columns";
 import { PARTICIPATION_SEARCH_PLACEHOLDER, PARTICIPATION_TITLE } from "../model/participation-copy";
-import { InactiveChip } from "./inactive-chip";
+import { InactiveChips } from "./inactive-chips";
 
 export function ParticipationLoading() {
-  const columns = participationColumns(recentMonthKeys(new Date()));
+  const monthKeys = recentMonthKeys(new Date());
+  const columns = participationColumns(monthKeys);
   return (
     <>
       <AdminHeader title={PARTICIPATION_TITLE} />
@@ -21,7 +22,7 @@ export function ParticipationLoading() {
             aria-label={PARTICIPATION_SEARCH_PLACEHOLDER}
             className="w-60 shrink-0 text-body3"
           />
-          <InactiveChip query={{}} disabled />
+          <InactiveChips monthKeys={monthKeys} query={{}} disabled />
         </HStack>
         <Panel footer={<SkeletonPager />} className="flex-none">
           <SkeletonTable

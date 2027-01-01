@@ -34,7 +34,13 @@ export default async function ParticipationPage({
         />
       </div>
       <div data-view="mobile" className="contents lg:hidden">
-        <ParticipationMobileView rows={rows} sort={sort} query={query} filter={filter} />
+        <ParticipationMobileView
+          monthKeys={monthKeys}
+          rows={rows}
+          sort={sort}
+          query={query}
+          filter={filter}
+        />
       </div>
     </>
   );

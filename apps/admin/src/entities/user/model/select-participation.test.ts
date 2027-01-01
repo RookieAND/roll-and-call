@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AdminUser, CountingSession } from "@/shared/server";
 
-import { PARTICIPATION_FILTER } from "./participation-filter";
+import { PARTICIPATION_FILTER, type ParticipationFilter } from "./participation-filter";
 import { PARTICIPATION_SORT_FALLBACK } from "./participation-sort";
 import { recentMonthKeys } from "./recent-month-keys";
 import { selectParticipation } from "./select-participation";
@@ -115,24 +115,32 @@ describe("selectParticipation", () => {
     ]);
   });
 
-  it("두 달간 0회는 두 달 안에 가입했거나 돌아온 사람과 나간 사람을 뺀다", () => {
+  it("월별 0회는 그달이나 그 뒤에 가입했거나 돌아온 사람과 나간 사람을 뺀다", () => {
     const users = [
-      user("quiet"),
-      user("active"),
-      user("fresh", { memberJoinedAt: at("2026-11-20T00:00") }),
-      user("back", { rejoinedAt: at("2026-12-01T00:00") }),
+      user("november"),
+      user("december"),
+      user("fresh", { memberJoinedAt: at("2026-12-01T00:00") }),
+      user("back", { rejoinedAt: at("2026-12-10T00:00") }),
       user("gone", { membership: "left" }),
     ];
     const countingSessions = [
-      session("old", "2026-10-31T20:00", { gmId: "quiet", memberIds: ["active"] }),
-      session("new", "2026-11-01T20:00", { gmId: "outsider", memberIds: ["active"] }),
+      session("one", "2026-11-30T20:00", { gmId: "x", memberIds: ["november"] }),
+      session("two", "2026-12-01T20:00", { gmId: "x", memberIds: ["december"] }),
     ];
-    const inactive = select({
-      db: { ...db, users, countingSessions },
-      filter: PARTICIPATION_FILTER.inactive,
-    });
-    expect(inactive.rows.map((row) => row.id)).toEqual(["quiet"]);
-    const fresh = select({ db: { ...db, users } }).rows.find((row) => row.id === "fresh");
+    const inactiveIds = (filter: ParticipationFilter, when = now) =>
+      select({ db: { ...db, users, countingSessions }, filter, now: when }).rows.map(
+        (row) => row.id,
+      );
+    expect(inactiveIds(PARTICIPATION_FILTER.thisMonth)).toEqual(["november"]);
+    expect(inactiveIds(PARTICIPATION_FILTER.lastMonth)).toEqual(["december"]);
+    // 달이 바뀌면 지난달이 12월이 된다.
+    const newYear = at("2027-01-01T00:30");
+    expect(inactiveIds(PARTICIPATION_FILTER.lastMonth, newYear)).toEqual(["november"]);
+  });
+
+  it("가입하기 전 달은 0회와 구분한다", () => {
+    const users = [user("fresh", { memberJoinedAt: at("2026-11-20T00:00") })];
+    const [fresh] = select({ db: { ...db, users } }).rows;
     expect(fresh?.months.map((month) => month.beforeJoin)).toEqual([true, true, false, false]);
   });
 
