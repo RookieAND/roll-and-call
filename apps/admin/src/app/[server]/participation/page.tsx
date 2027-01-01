@@ -21,11 +21,17 @@ export default async function ParticipationPage({
     columns: PARTICIPATION_SORT_COLUMNS,
     fallback: PARTICIPATION_SORT_FALLBACK,
   });
-  const { monthKeys, rows } = await listParticipation({ query: query.q, filter, sort });
+  const { month, monthKeys, rows } = await listParticipation({
+    month: query.month,
+    query: query.q,
+    filter,
+    sort,
+  });
   return (
     <>
       <div data-view="desktop" className="contents max-lg:hidden">
         <ParticipationView
+          month={month}
           monthKeys={monthKeys}
           rows={rows}
           sort={sort}

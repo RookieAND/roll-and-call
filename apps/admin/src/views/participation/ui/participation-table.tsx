@@ -7,37 +7,24 @@ import type {
   ParticipationSortColumn,
 } from "@/entities/user";
 import { formatFullDate, type TableSort } from "@/shared/lib";
-import {
-  EMPTY_IMAGE,
-  ServerLink,
-  SortableHead,
-  TableColumns,
-  TableEmptyRow,
-  Tag,
-} from "@/shared/ui";
+import { EMPTY_IMAGE, ServerLink, SortableHead, TableColumns, TableEmptyRow } from "@/shared/ui";
 
-import { participationColumns } from "../model/participation-columns";
+import { PARTICIPATION_COLUMNS } from "../model/participation-columns";
 import { PARTICIPATION_EMPTY } from "../model/participation-copy";
-import { MonthCount } from "./month-count";
+import { ParticipationTags } from "./participation-tags";
 
 interface ParticipationTableProps {
-  monthKeys: string[];
   rows: ParticipationRow[];
   sort: TableSort<ParticipationSortColumn>;
   filter?: ParticipationFilter;
   searching: boolean;
 }
 
-export function ParticipationTable({
-  monthKeys,
-  rows,
-  sort,
-  filter,
-  searching,
-}: ParticipationTableProps) {
-  const columns = participationColumns(monthKeys);
+export function ParticipationTable({ rows, sort, filter, searching }: ParticipationTableProps) {
   const widths = [
-    ...columns.map((column, index) => (index === 0 ? column.width : { fixed: column.width })),
+    ...PARTICIPATION_COLUMNS.map((column, index) =>
+      index === 0 ? column.width : { fixed: column.width },
+    ),
     { fixed: 44 },
   ];
   const empty = filter && !searching ? PARTICIPATION_EMPTY.inactive : PARTICIPATION_EMPTY.search;
@@ -46,7 +33,7 @@ export function ParticipationTable({
       <TableColumns widths={widths} />
       <Table.Header>
         <Table.Row>
-          {columns.map((column) => (
+          {PARTICIPATION_COLUMNS.map((column) => (
             <SortableHead
               key={column.sort}
               column={column.sort}
@@ -76,12 +63,14 @@ export function ParticipationTable({
                 >
                   {row.nickname}
                 </Text>
-                {row.hasUpcoming ? <Tag>예정 세션</Tag> : null}
+                <ParticipationTags row={row} />
               </HStack>
             </Table.Cell>
-            {row.months.map((month) => (
-              <Table.Cell key={month.month} align="end" numeric>
-                <MonthCount month={month} />
+            {[row.played, row.hosted, row.total].map((count, index) => (
+              <Table.Cell key={index} align="end" numeric>
+                <Text typography="body3" foreground={count === 0 ? "hint" : undefined}>
+                  {count}회
+                </Text>
               </Table.Cell>
             ))}
             <Table.Cell>

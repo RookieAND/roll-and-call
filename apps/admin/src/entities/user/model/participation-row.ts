@@ -1,11 +1,4 @@
-export interface MonthParticipation {
-  month: string;
-  played: number;
-  hosted: number;
-  // 그달에 아직 가입하지 않았고 기록도 없다. 0회와 구분해 보인다.
-  beforeJoin: boolean;
-}
-
+// 고른 한 달의 횟수. lastSessionAt만 달과 관계없이 지금까지의 마지막 세션이다.
 export interface ParticipationRow {
   id: string;
   nickname: string;
@@ -13,8 +6,11 @@ export interface ParticipationRow {
   discordId: string;
   discordHandle: string;
   joinedAt: Date;
-  // 오래된 달부터 이번 달까지
-  months: MonthParticipation[];
+  // 고른 달에 가입했거나 돌아온 사람
+  joinedInMonth: boolean;
+  played: number;
+  hosted: number;
+  total: number;
   lastSessionAt: Date | null;
   hasUpcoming: boolean;
 }

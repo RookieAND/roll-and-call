@@ -8,14 +8,11 @@ export {
   PARTICIPATION_FILTER,
   type ParticipationFilter,
 } from "./model/participation-filter";
-export { participationFilterMonth } from "./model/participation-filter-month";
 export { participationMonthLabel } from "./model/participation-month-label";
-export { type MonthParticipation, type ParticipationRow } from "./model/participation-row";
+export { type ParticipationRow } from "./model/participation-row";
 export {
-  PARTICIPATION_MONTH_COLUMNS,
   PARTICIPATION_SORT_COLUMNS,
   PARTICIPATION_SORT_FALLBACK,
   type ParticipationSortColumn,
 } from "./model/participation-sort";
-export { recentMonthKeys } from "./model/recent-month-keys";
 export { GmBadge } from "./ui/gm-badge";

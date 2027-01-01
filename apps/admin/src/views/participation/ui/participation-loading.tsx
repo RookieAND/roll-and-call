@@ -1,15 +1,13 @@
 import { HStack, TextInput } from "@roll-and-call/ui";
 
-import { PARTICIPATION_SORT_FALLBACK, recentMonthKeys } from "@/entities/user";
+import { PARTICIPATION_SORT_FALLBACK } from "@/entities/user";
 import { AdminHeader, LoadingRegion, Panel, SkeletonPager, SkeletonTable } from "@/shared/ui";
 
-import { participationColumns } from "../model/participation-columns";
+import { PARTICIPATION_COLUMNS } from "../model/participation-columns";
 import { PARTICIPATION_SEARCH_PLACEHOLDER, PARTICIPATION_TITLE } from "../model/participation-copy";
-import { InactiveChips } from "./inactive-chips";
+import { InactiveChip } from "./inactive-chip";
 
 export function ParticipationLoading() {
-  const monthKeys = recentMonthKeys(new Date());
-  const columns = participationColumns(monthKeys);
   return (
     <>
       <AdminHeader title={PARTICIPATION_TITLE} />
@@ -22,12 +20,12 @@ export function ParticipationLoading() {
             aria-label={PARTICIPATION_SEARCH_PLACEHOLDER}
             className="w-60 shrink-0 text-body3"
           />
-          <InactiveChips monthKeys={monthKeys} query={{}} disabled />
+          <InactiveChip query={{}} disabled />
         </HStack>
         <Panel footer={<SkeletonPager />} className="flex-none">
           <SkeletonTable
             columns={[
-              ...columns.map((column, index) => ({
+              ...PARTICIPATION_COLUMNS.map((column, index) => ({
                 label: column.label,
                 kind: column.kind,
                 width: column.width,

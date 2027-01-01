@@ -7,6 +7,7 @@ import type { ParticipationSortColumn } from "../model/participation-sort";
 import { selectParticipation } from "../model/select-participation";
 
 export async function listParticipation(options: {
+  month?: string;
   query?: string;
   filter?: ParticipationFilter;
   sort: Pick<TableSort<ParticipationSortColumn>, "column" | "dir">;

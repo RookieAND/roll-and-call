@@ -1,22 +1,21 @@
-import { participationMonthLabel, type ParticipationRow } from "@/entities/user";
+import type { ParticipationRow } from "@/entities/user";
 import { formatFullDate } from "@/shared/lib";
-import { ListRow, Tag } from "@/shared/ui";
+import { ListRow } from "@/shared/ui";
+
+import { ParticipationTags } from "../participation-tags";
 
 interface ParticipationListRowProps {
   row: ParticipationRow;
 }
 
 export function ParticipationListRow({ row }: ParticipationListRowProps) {
-  const months = row.months
-    .filter((month) => !month.beforeJoin)
-    .map((month) => `${participationMonthLabel(month.month)} ${month.played + month.hosted}회`)
-    .join(" · ");
   return (
     <ListRow
       path={`/users/${row.id}`}
       title={row.nickname}
-      badges={row.hasUpcoming ? <Tag>예정 세션</Tag> : null}
-      description={months}
+      badges={<ParticipationTags row={row} />}
+      trailing={`${row.total}회`}
+      description={`참여 ${row.played}회 · 연 세션 ${row.hosted}회`}
       meta={
         row.lastSessionAt ? `마지막 세션 ${formatFullDate(row.lastSessionAt)}` : "세션 기록 없음"
       }

@@ -1,4 +1,5 @@
-// "2026-09" → 「9월」
+// "2026-09" → 「2026년 9월」
 export function participationMonthLabel(monthKey: string) {
-  return `${Number(monthKey.split("-")[1])}월`;
+  const [year, month] = monthKey.split("-");
+  return `${year}년 ${Number(month)}월`;
 }

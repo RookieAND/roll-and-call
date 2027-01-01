@@ -1,10 +1,9 @@
 import { HStack, TextInput, VStack } from "@roll-and-call/ui";
 
-import { recentMonthKeys } from "@/entities/user";
 import { AdminHeader, LoadingRegion, SkeletonListRows } from "@/shared/ui";
 
 import { PARTICIPATION_SEARCH_PLACEHOLDER, PARTICIPATION_TITLE } from "../model/participation-copy";
-import { InactiveChips } from "./inactive-chips";
+import { InactiveChip } from "./inactive-chip";
 
 export function ParticipationMobileLoading() {
   return (
@@ -20,7 +19,7 @@ export function ParticipationMobileLoading() {
             className="text-body3"
           />
           <HStack>
-            <InactiveChips monthKeys={recentMonthKeys(new Date())} query={{}} disabled />
+            <InactiveChip query={{}} disabled />
           </HStack>
         </VStack>
         <SkeletonListRows />
