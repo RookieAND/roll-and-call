@@ -39,6 +39,7 @@ export { parseBadgeKey } from "./parse-badge-key";
 export { pickAutoFeaturedBadge } from "./pick-auto-featured-badge";
 export { previousMonthKey } from "./previous-month-key";
 export { type BadgeEvent } from "./reached-tier";
+export { memberPointCounts, type MemberPointCounts } from "./member-point-counts";
 export { miniRuleOf } from "./mini-rule-of";
 export {
   ABSENCE_POINTS,

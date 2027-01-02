@@ -57,3 +57,4 @@ export { runMembersCron } from "./cron/run-members-cron";
 export { runMinPlayersCron } from "./cron/run-min-players-cron";
 export { runSelectionDeadlineCron } from "./cron/run-selection-deadline-cron";
 export { runSessionEndedCron } from "./cron/run-session-ended-cron";
+export { findDiscordLogin } from "./external/find-discord-login";
